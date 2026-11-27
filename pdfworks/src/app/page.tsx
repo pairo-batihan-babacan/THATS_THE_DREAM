@@ -150,7 +150,7 @@ function HeroSection() {
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-300">
             <Zap className="w-3 h-3" />
-            100% Free · No account required · Files auto-deleted
+            100% Free · No account required · Files never leave your device
           </span>
         </motion.div>
 

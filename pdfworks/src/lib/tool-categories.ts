@@ -59,28 +59,6 @@ export const categories: ToolCategory[] = [
     toolCount: getToolsByCategory('document').length,
     hasComingSoon: getToolsByCategory('document').some((t) => t.comingSoon),
   },
-  {
-    id: 'audio',
-    name: 'Audio Tools',
-    description:
-      'Convert between MP3, WAV, OGG, compress audio files, and extract audio tracks from videos. Coming soon.',
-    color: '#1abc9c',
-    icon: 'Music',
-    href: '/tools?cat=audio',
-    toolCount: getToolsByCategory('audio').length,
-    hasComingSoon: getToolsByCategory('audio').some((t) => t.comingSoon),
-  },
-  {
-    id: 'video',
-    name: 'Video Tools',
-    description:
-      'Convert between MP4, MKV, MOV, AVI, WebM and compress video files. Coming soon.',
-    color: '#e67e22',
-    icon: 'Video',
-    href: '/tools?cat=video',
-    toolCount: getToolsByCategory('video').length,
-    hasComingSoon: getToolsByCategory('video').some((t) => t.comingSoon),
-  },
 ]
 
 // ─── Convenience helpers ──────────────────────────────────────────────────────

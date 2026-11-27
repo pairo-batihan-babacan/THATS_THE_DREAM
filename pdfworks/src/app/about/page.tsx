@@ -184,7 +184,7 @@ function StorySection() {
   const storyPillars = [
     { label: 'Completely free',    sub: 'No premium tiers or hidden costs' },
     { label: 'Fully anonymous',    sub: 'No email or name ever required' },
-    { label: 'Privacy-first',      sub: 'Files auto-deleted within 30 minutes' },
+    { label: 'Privacy-first',      sub: 'Files never leave your device' },
     { label: 'No account needed',  sub: 'Open the site and start working' },
   ]
 
@@ -383,7 +383,7 @@ function StatsSection() {
     {
       value: totalToolCount, suffix: '+',
       label: 'Tools',
-      sub: 'PDFs, images, documents, audio & video',
+      sub: 'PDFs, images & documents',
       color: '#9b59b6',
     },
     {
@@ -508,7 +508,7 @@ function ValuesSection() {
       Icon: ShieldCheck,
       color: '#2ecc71',
       title: 'Privacy is a Right, Not a Feature',
-      body: 'We do not collect, store, or sell any user data. Your files are processed and deleted. We have no user database because we do not want one.',
+      body: 'We do not collect, store, or sell any user data. Your files are processed on your own device and never uploaded. We have no user database because we do not want one.',
     },
     {
       Icon: Sparkles,
@@ -520,7 +520,7 @@ function ValuesSection() {
       Icon: Zap,
       color: '#f39c12',
       title: 'Respect Your Time',
-      body: 'No mandatory sign-ups, no email verifications, no "create an account to download." Upload, process, download. Done.',
+      body: 'No mandatory sign-ups, no email verifications, no "create an account to download." Choose a file, process it, download. Done.',
     },
   ]
 
@@ -586,7 +586,7 @@ function ValuesSection() {
 function TechSection() {
   const techBadges = [
     'Next.js 14', 'TypeScript', 'WebAssembly', 'Tailwind CSS',
-    'FastAPI', 'Celery', 'Redis', 'framer-motion',
+    'pdf-lib', 'pdf.js', 'Tesseract.js', 'framer-motion',
   ]
 
   return (
@@ -627,9 +627,9 @@ function TechSection() {
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">
-                Many operations run directly in your browser using{' '}
-                <span className="text-white font-medium">WebAssembly</span> and JavaScript, meaning your files often{' '}
-                <span className="text-white font-medium">never even leave your device</span>.
+                Every operation runs directly in your browser using{' '}
+                <span className="text-white font-medium">WebAssembly</span> and JavaScript, so your files{' '}
+                <span className="text-white font-medium">never leave your device</span>.
                 Zero network exposure, zero server involvement.
               </p>
             </div>
@@ -641,14 +641,13 @@ function TechSection() {
                   <Lock className="w-5 h-5 text-green-400" />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-sm">On Our Servers</p>
-                  <p className="text-gray-600 text-xs">Isolated · Encrypted · Auto-deleted</p>
+                  <p className="text-white font-bold text-sm">Nothing On Our Servers</p>
+                  <p className="text-gray-600 text-xs">No uploads · No storage · No file logs</p>
                 </div>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed">
-                For operations that require server processing, files are handled in{' '}
-                <span className="text-white font-medium">isolated environments</span> and permanently deleted within{' '}
-                <span className="text-white font-medium">30 minutes</span> — no exceptions.
+                We have no file-processing servers. There is{' '}
+                <span className="text-white font-medium">nothing to upload, store or delete</span> — close the tab and your files are gone from memory.
               </p>
             </div>
 

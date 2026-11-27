@@ -42,7 +42,7 @@ const data: Record<string, ToolSeo> = {
 
   'pdf-converter': {
     metaDescription:
-      'Convert Word, PowerPoint, and Excel files to and from PDF online — free, no account required. Batch conversion supported. Files auto-deleted in 30 minutes.',
+      'Convert Word, PowerPoint, and Excel files to and from PDF online — free, no account required. Batch conversion supported. Runs in your browser — files never leave your device.',
     keywords: [
       'pdf converter', 'convert to pdf', 'pdf conversion online', 'convert pdf free',
       'pdf to word converter', 'pdf to excel converter', 'pdf to powerpoint',
@@ -86,7 +86,7 @@ const data: Record<string, ToolSeo> = {
 
   'merge-pdf': {
     metaDescription:
-      'Combine multiple PDF files into one — free online PDF merger with drag-and-drop reordering and page thumbnails. No account required, files deleted in 30 minutes.',
+      'Combine multiple PDF files into one — free online PDF merger with drag-and-drop reordering and page thumbnails. No account required, files never leave your device.',
     keywords: [
       'merge pdf', 'combine pdf files', 'join pdf', 'pdf merger online free',
       'merge multiple pdfs into one', 'combine pdf online', 'pdf joiner',
@@ -549,7 +549,7 @@ const data: Record<string, ToolSeo> = {
 
   'pdf-to-ppt': {
     metaDescription:
-      'Convert PDF to editable PowerPoint presentation (.pptx) — slides, images, and text preserved. Free online PDF to PowerPoint converter, no signup, instant download.',
+      'Convert PDF to a PowerPoint presentation (.pptx) — one slide per page, layout preserved exactly. Free PDF to PowerPoint converter that runs in your browser: no upload, no signup.',
     keywords: [
       'pdf to powerpoint', 'pdf to ppt free', 'convert pdf to pptx', 'pdf to presentation',
       'pdf to powerpoint online', 'pdf to ppt converter free',
@@ -557,30 +557,18 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I edit the slides after converting from PDF?',
-        answer: 'Yes. The output is a true .pptx file that you can open and edit in PowerPoint, Keynote, or Google Slides.',
+        answer: 'You get a real .pptx file that opens in PowerPoint, Keynote, or Google Slides, with one slide per PDF page. Each page is placed as a high-quality image so the layout is preserved exactly; the page text is added to the speaker notes so you can copy it. Text is not live-editable on the slide itself.',
       },
       {
-        question: 'Will animations from a PDF be converted to PowerPoint?',
-        answer: 'PDF does not store animation data, so slide transitions and animations are not converted. Slide content and layout are preserved.',
+        question: 'Is my PDF uploaded to a server?',
+        answer: 'No. The conversion runs entirely in your browser, so your file never leaves your device.',
+      },
+      {
+        question: 'Is there a page limit?',
+        answer: 'PDFs up to 200 pages are supported. For larger files, split the PDF first.',
       },
     ],
     howToAction: 'Upload your PDF and click Convert to PowerPoint',
-  },
-
-  'ppt-to-pdf': {
-    metaDescription:
-      'Convert PowerPoint presentations (.ppt/.pptx) to PDF online — compatible with all PDF viewers. Free PPT to PDF converter, no account, instant download.',
-    keywords: [
-      'ppt to pdf', 'powerpoint to pdf', 'convert pptx to pdf', 'presentation to pdf',
-      'ppt to pdf free online', 'powerpoint to pdf converter',
-    ],
-    faqs: [
-      {
-        question: 'Will the PDF show all my slides?',
-        answer: 'Yes. Each slide becomes a separate page in the PDF, preserving all text, images, charts, and layout.',
-      },
-    ],
-    howToAction: 'Upload your PowerPoint file and click Convert to PDF',
   },
 
   'pdf-to-excel': {
@@ -884,136 +872,6 @@ const data: Record<string, ToolSeo> = {
       },
     ],
     howToAction: 'Write Markdown in the left pane — the preview updates in real time on the right',
-  },
-
-  // ── Audio Tools ────────────────────────────────────────────────────────────
-
-  'audio-convert': {
-    metaDescription:
-      'Convert audio between MP3, WAV, OGG, FLAC, M4A, and AAC formats online. Preserves audio quality. Free audio converter — no account, instant download.',
-    keywords: [
-      'audio converter online', 'convert audio format', 'mp3 to wav', 'wav to mp3 free',
-      'flac to mp3 online', 'audio format converter', 'convert audio free online',
-    ],
-    faqs: [
-      {
-        question: 'Which audio formats are supported?',
-        answer: 'MP3, WAV, OGG, FLAC, M4A, and AAC. Convert between any of these formats.',
-      },
-      {
-        question: 'Does converting audio formats reduce quality?',
-        answer: 'Converting from a lossless format (WAV, FLAC) to a lossy format (MP3, AAC, OGG) reduces quality slightly. Converting between lossy formats (e.g., MP3 to OGG) can degrade quality further. Converting from lossy to lossless (MP3 to FLAC) does not recover lost quality.',
-      },
-    ],
-    howToAction: 'Upload your audio file, select the target format, and click Convert',
-  },
-
-  'compress-audio': {
-    metaDescription:
-      'Reduce audio file size online — choose Low, Medium, or High quality compression. Supports MP3, WAV, OGG, FLAC. Free audio compressor, no account, instant download.',
-    keywords: [
-      'compress audio', 'compress mp3 online', 'reduce audio file size', 'audio compressor free',
-      'compress wav file', 'shrink audio file', 'audio compression online',
-    ],
-    faqs: [
-      {
-        question: 'How much can audio files be compressed?',
-        answer: 'WAV and FLAC files can be reduced 70-90% by converting to compressed MP3. Existing MP3 files can be reduced 20-50% by lowering bitrate.',
-      },
-      {
-        question: 'Will I notice the quality difference after compression?',
-        answer: 'Low quality (for voice recordings and podcasts) may show slight quality loss at loud sections. Medium and High quality are suitable for music and are nearly indistinguishable in casual listening.',
-      },
-    ],
-    howToAction: 'Upload your audio, choose quality level, and click Compress',
-  },
-
-  'extract-audio': {
-    metaDescription:
-      'Extract the audio track from any video file as MP3. Works with MP4, MOV, MKV, AVI, and WebM. Free audio extractor — no account, instant download.',
-    keywords: [
-      'extract audio from video', 'video to mp3', 'video to audio converter free',
-      'rip audio from video', 'extract mp3 from video', 'mp4 to mp3 online free',
-    ],
-    faqs: [
-      {
-        question: 'Which video formats are supported?',
-        answer: 'MP4, MOV, MKV, AVI, WebM, and FLV are supported for audio extraction.',
-      },
-      {
-        question: 'In what audio format is the extracted audio saved?',
-        answer: 'Audio is extracted as MP3 by default, which is compatible with all devices and players.',
-      },
-    ],
-    howToAction: 'Upload your video file and click Extract Audio',
-  },
-
-  'strip-audio-metadata': {
-    metaDescription:
-      'Remove ID3 tags, artist name, album art, and embedded comments from MP3, FLAC, WAV, OGG, and M4A files. Free audio metadata cleaner — no account, instant download.',
-    keywords: [
-      'strip audio metadata', 'remove id3 tags', 'remove mp3 metadata', 'audio metadata remover',
-      'clean mp3 tags online', 'delete id3 tags free', 'remove album art from mp3',
-      'strip flac metadata', 'audio privacy tool', 'remove artist name from audio file',
-      'mp3 tag remover online free', 'clean audio file metadata',
-    ],
-    faqs: [
-      {
-        question: 'What metadata is embedded in audio files?',
-        answer: 'Audio files can contain ID3 tags (MP3) or Vorbis comments (FLAC, OGG): artist name, album title, track title, year, genre, composer, lyrics, embedded album art, and sometimes recording equipment or software details. MP4/M4A files use iTunes-style metadata atoms with similar fields.',
-      },
-      {
-        question: 'Why would I want to remove audio metadata?',
-        answer: 'Common reasons include sharing original recordings anonymously, removing personal details before distributing files publicly, cleaning up inconsistent tag libraries, or reducing file size by stripping large embedded album art images.',
-      },
-      {
-        question: 'Does removing metadata affect audio quality?',
-        answer: 'No. Metadata is stored separately from the audio stream. The tool strips tags without re-encoding the audio, so the quality, bitrate, and length of the file remain exactly the same.',
-      },
-    ],
-    howToAction: 'Upload your audio file and click Strip Metadata — tags are removed without re-encoding',
-  },
-
-  // ── Video Tools ────────────────────────────────────────────────────────────
-
-  'video-convert': {
-    metaDescription:
-      'Convert videos between MP4, MKV, MOV, AVI, and WebM online. Preserves quality and subtitles. Free video converter — no account, instant, runs on any device.',
-    keywords: [
-      'video converter online', 'convert video format', 'mp4 to mkv', 'mov to mp4 free',
-      'avi to mp4 online', 'video format converter', 'convert video free online',
-    ],
-    faqs: [
-      {
-        question: 'Which video formats are supported?',
-        answer: 'MP4, MKV, MOV, AVI, WebM, and FLV for both input and output.',
-      },
-      {
-        question: 'Are subtitles preserved after conversion?',
-        answer: 'Embedded subtitle tracks are preserved when converting between formats that support them (e.g., MKV to MP4).',
-      },
-    ],
-    howToAction: 'Upload your video, select the target format, and click Convert',
-  },
-
-  'compress-video': {
-    metaDescription:
-      'Reduce video file size without noticeable quality loss — choose Low, Medium, or High compression. Free video compressor online, no account, instant download.',
-    keywords: [
-      'compress video', 'compress video online free', 'reduce video file size',
-      'video compressor online', 'shrink video file', 'compress mp4 free',
-    ],
-    faqs: [
-      {
-        question: 'How much can a video file be compressed?',
-        answer: 'Typically 30-70% depending on the original encoding. High-bitrate videos compress most effectively. Already-compressed videos will see less reduction.',
-      },
-      {
-        question: 'What resolution will the compressed video be?',
-        answer: 'Medium and High quality keep the original resolution. Low quality may downscale to 720p for significantly smaller file sizes.',
-      },
-    ],
-    howToAction: 'Upload your video, choose compression quality, and click Compress',
   },
 }
 

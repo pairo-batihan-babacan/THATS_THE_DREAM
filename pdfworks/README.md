@@ -2,7 +2,7 @@
 
 **Free PDF tools for everyone. No accounts. No tracking. No premium.**
 
-PDFworks is a fully free, privacy-first web application that lets anyone compress, merge, split, convert, edit, and process PDFs, images, documents, audio, and video files — directly in the browser, with no sign-up required and no data ever sold.
+PDFworks is a fully free, privacy-first web application that lets anyone compress, merge, split, convert, edit, and process PDFs, images, and documents — directly in the browser, with no sign-up required and no data ever sold.
 
 ---
 
@@ -10,7 +10,7 @@ PDFworks is a fully free, privacy-first web application that lets anyone compres
 
 Most online file tools make you create an account, accept aggressive tracking cookies, and eventually hit a paywall before you can do anything useful. PDFworks was built as the antidote to that.
 
-It is a suite of 50+ tools covering PDFs, images, documents, audio, and video. Every single tool is free. No feature is hidden behind a premium tier. No email is required. Files are automatically deleted from the server within 30 minutes. Many operations run entirely in your browser using WebAssembly, meaning your files never even leave your device.
+It is a suite of 40 tools covering PDFs, images, and documents. Every single tool is free. No feature is hidden behind a premium tier. No email is required. Files never leave your device. Many operations run entirely in your browser using WebAssembly, meaning your files never even leave your device.
 
 We keep the lights on with small, clearly labeled, non-intrusive advertising. That is the entire business model.
 
@@ -23,7 +23,7 @@ We keep the lights on with small, clearly labeled, non-intrusive advertising. Th
 | Price | Free forever | $12–20/month for full access |
 | Account required | No | Yes |
 | Tracking & analytics | None | Extensive |
-| File storage | Auto-deleted within 30 min | Stored indefinitely |
+| File storage | Never uploaded — runs in your browser | Stored indefinitely |
 | Premium tier | Does not exist | Required for most features |
 | Ads | Minimal, non-intrusive | Aggressive pop-ups and upsells |
 | Watermarks on output | Never | Yes, on free tier |
@@ -48,13 +48,7 @@ Convert & Compress, HEIC to JPG, Resize Image, Strip EXIF Data, JPG to PNG, PNG 
 ### Document Tools — 3 tools
 OCR: Image to Text, CSV to JSON, Markdown Editor.
 
-### Audio Tools — 3 tools
-Audio Converter (MP3/WAV/OGG), Compress Audio, Extract Audio from Video.
-
-### Video Tools — 2 tools
-Video Converter (MP4/MKV/MOV), Compress Video.
-
-> **Total: 51 tools** — 46 live, 5 coming soon.
+> **Total: 40 tools**, all running in your browser.
 
 ---
 
@@ -64,8 +58,7 @@ PDFworks was designed from the ground up with privacy as the default, not an aft
 
 - **Zero accounts.** No sign-up, no email address, no user profile — ever. Open the site and start working.
 - **No tracking cookies.** No analytics fingerprinting, no third-party trackers, no session surveillance.
-- **Auto-deletion.** Any file that reaches our servers is permanently and irreversibly deleted within 30 minutes. We do not keep copies.
-- **Browser-first processing.** Many operations — including PDF manipulation, image processing, and OCR — run entirely in your browser via WebAssembly. Your files never leave your device.
+- **Nothing is uploaded.** Every tool runs in your browser (JavaScript + WebAssembly), so there is no server-side file processing at all.
 - **No data sold.** We have no user database because we do not want one.
 
 ---
@@ -165,7 +158,7 @@ The only file you need to edit is `src/lib/tools-registry.ts`. Add an entry to t
   id: 'my-new-tool',
   name: 'My New Tool',
   description: 'What this tool does in one sentence.',
-  category: 'pdf',         // pdf | convert | ai | image | document | audio | video
+  category: 'pdf',         // pdf | convert | image | document
   icon: 'FileText',        // any Lucide icon name
   color: '#e74c3c',        // hex accent (typically matches category color)
   comingSoon: false,

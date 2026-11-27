@@ -16,8 +16,6 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
     ai:       '#9b59b6',
     image:    '#2ecc71',
     document: '#f39c12',
-    audio:    '#1abc9c',
-    video:    '#e67e22',
   }
   const accent = accentColors[tool?.category ?? 'pdf'] ?? '#e74c3c'
 
@@ -89,7 +87,7 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
 
         {/* Footer badges */}
         <div style={{ display: 'flex', gap: '16px' }}>
-          {['Free', 'No signup', 'Files auto-deleted'].map((label) => (
+          {['Free', 'No signup', 'Runs in your browser'].map((label) => (
             <div
               key={label}
               style={{

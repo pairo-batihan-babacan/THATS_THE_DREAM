@@ -16,8 +16,6 @@ import {
   FileSearch,
   ArrowLeftRight,
   Sparkles,
-  Music,
-  Video,
   FileEdit,
   Upload,
   Download,
@@ -68,8 +66,6 @@ const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
   Sparkles,
   Image: ImageIcon,
   FileEdit,
-  Music,
-  Video,
 }
 
 function CategoryIcon({ name, className }: { name: string; className?: string }) {
@@ -169,12 +165,12 @@ const PRIVACY_PILLARS = [
   },
   {
     Icon: Trash2,
-    stat: 30,
-    statSuffix: ' min',
-    statLabel: 'Auto-delete',
-    title: 'Files Auto-Deleted',
+    stat: 0,
+    statSuffix: ' uploads',
+    statLabel: 'Files sent to servers',
+    title: 'Files Never Leave Your Device',
     description:
-      'Any file that touches our servers is permanently and irreversibly purged within 30 minutes.',
+      'Every tool runs inside your browser. Your files are never uploaded, so there is nothing for us to store, leak or delete.',
   },
 ]
 
@@ -191,7 +187,7 @@ function CategoriesSection() {
             Every file format. One place.
           </h2>
           <p className="text-gray-600 dark:text-gray-400 text-lg max-w-xl mx-auto">
-            From PDFs to images, audio to video — all the tools you actually need, completely free.
+            From PDFs to images and documents — all the tools you actually need, completely free.
           </p>
         </motion.div>
 
@@ -353,8 +349,7 @@ function HowItWorksSection() {
           transition={{ duration: 0.6, delay: 0.5 }}
           className="text-center text-sm text-gray-500 dark:text-gray-500 mt-10 max-w-lg mx-auto leading-relaxed"
         >
-          No sign-ups. No file storage. Everything runs in your browser or is permanently
-          and irreversibly deleted within 30 minutes.
+          No sign-ups. No uploads. No file storage. Everything runs privately in your browser.
         </motion.p>
       </div>
     </section>

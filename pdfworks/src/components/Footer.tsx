@@ -4,8 +4,6 @@ import { Zap, ShieldCheck } from 'lucide-react'
 const toolCategories = [
   { label: 'PDF Tools', href: '/tools?cat=pdf' },
   { label: 'Image Tools', href: '/tools?cat=image' },
-  { label: 'Audio Tools', href: '/tools?cat=audio' },
-  { label: 'Video Tools', href: '/tools?cat=video' },
   { label: 'Document Tools', href: '/tools?cat=document' },
 ]
 
@@ -23,7 +21,7 @@ const quickLinks = [
 const privacyPoints = [
   'No account required',
   'No tracking cookies',
-  'Files auto-deleted after 30 min',
+  'Files never leave your device',
   '100% free forever',
 ]
 

@@ -66,7 +66,7 @@ export default function OgImage() {
             fontWeight: 400,
           }}
         >
-          No signup · No tracking · Files deleted in 30 min
+          No signup · No tracking · Files never leave your device
         </div>
       </div>
     ),

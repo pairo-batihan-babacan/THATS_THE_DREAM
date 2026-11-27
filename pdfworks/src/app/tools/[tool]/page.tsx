@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const seo = getToolSeo(tool.id)
   const title = `${tool.name} — Free Online Tool`
   const description = seo?.metaDescription
-    ?? `${tool.description} — Free, no account required, no watermarks. Files deleted after 30 minutes.`
+    ?? `${tool.description} — Free, no account required, no watermarks. Runs privately in your browser.`
   const keywords = seo?.keywords
     ?? [tool.name, 'free', 'online', 'no signup', 'PDF tool', tool.category]
   const url = `https://pdfworks.io${tool.route}`

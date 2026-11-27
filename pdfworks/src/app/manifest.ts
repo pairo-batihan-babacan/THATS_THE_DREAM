@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'PDFworks.io — Free PDF & File Tools',
     short_name: 'PDFworks',
     description:
-      'Convert, compress, merge, split, edit, sign, and secure PDFs — plus image, audio, and video tools. 100% free. No account needed.',
+      'Convert, compress, merge, split, edit, sign, and secure PDFs — plus image and document tools. 100% free. No account needed.',
     start_url: '/',
     display: 'standalone',
     background_color: '#030712',

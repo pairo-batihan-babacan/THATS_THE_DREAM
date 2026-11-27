@@ -3,11 +3,11 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'About PDFworks.io — Free, Private, No Accounts. Ever.',
   description:
-    'PDFworks is a fully free, privacy-first file tool suite. No accounts, no tracking, no upsells — just 51 tools for PDFs, images, documents, audio, and video. Learn who built it and why.',
+    'PDFworks is a fully free, privacy-first file tool suite. No accounts, no tracking, no upsells — just 40 tools for PDFs, images, and documents. Learn who built it and why.',
   openGraph: {
     title: 'About PDFworks.io — Free, Private, No Accounts. Ever.',
     description:
-      'No sign-up. No tracking. No premium tier. PDFworks gives you 51 powerful file tools completely free, with files auto-deleted within 30 minutes.',
+      'No sign-up. No tracking. No premium tier. PDFworks gives you 40 powerful file tools completely free, with every file processed privately in your browser.',
     type: 'website',
     url: 'https://pdfworks.io/about',
     siteName: 'PDFworks.io',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'About PDFworks.io — Free, Private, No Accounts. Ever.',
     description:
-      'No sign-up. No tracking. No premium tier. PDFworks gives you 51 powerful file tools completely free, with files auto-deleted within 30 minutes.',
+      'No sign-up. No tracking. No premium tier. PDFworks gives you 40 powerful file tools completely free, with every file processed privately in your browser.',
     site: '@pdfworksio',
     images: ['/og-image.png'],
   },

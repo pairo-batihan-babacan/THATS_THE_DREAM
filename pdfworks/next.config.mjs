@@ -13,8 +13,6 @@ const nextConfig = {
       // Category shortcuts the old Jinja site served at the root, still linked
       // from the ported blog posts.
       { source: '/image',                destination: '/tools/image',            permanent: true  },
-      { source: '/audio',                destination: '/tools/audio',            permanent: true  },
-      { source: '/video',                destination: '/tools/video',            permanent: true  },
       { source: '/document',             destination: '/tools/document',         permanent: true  },
       // Tool slugs that differ between the two frontends.
       { source: '/tools/compress-image',     destination: '/tools/image-compress',    permanent: false },
@@ -26,10 +24,13 @@ const nextConfig = {
       { source: '/tools/crop-pdf',       destination: '/tools/edit-pdf',         permanent: false },
       { source: '/tools/image-cropper',  destination: '/tools/image-convert',    permanent: false },
       { source: '/tools/text-to-pdf',    destination: '/tools/markdown-to-pdf',  permanent: false },
-      { source: '/tools/extract-frames', destination: '/tools/video-convert',    permanent: false },
     ]
   },
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      // qpdf-wasm / pptxgenjs reference Node built-ins that don't exist in the browser.
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, process: false }
+    }
     // pdfjs-dist optionally requires 'canvas' (Node.js native module) for
     // server-side rendering. In the browser / worker context we shim it with
     // an empty object so webpack doesn't throw "module not found".

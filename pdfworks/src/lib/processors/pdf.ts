@@ -283,3 +283,84 @@ export async function flattenPdf(file: File, onProgress: ProgressFn): Promise<Bl
   const result = await callWorker('flatten', [buffer], {}, onProgress)
   return new Blob([result], { type: 'application/pdf' })
 }
+
+// ─── 11. PDF → PowerPoint ─────────────────────────────────────────────────────
+// Runs fully in the browser (no server, so it works on static hosts like Vercel).
+// Each PDF page is rendered with pdf.js to a JPEG and placed full-bleed on a
+// slide whose size matches the page, so layout and look are preserved exactly.
+// The page's extracted text is attached as speaker notes so it can be copied.
+
+export async function pdfToPptx(file: File, onProgress: ProgressFn): Promise<Blob> {
+  onProgress(3, 'Loading PDF…')
+
+  const [pdfjsLib, pptxMod] = await Promise.all([
+    import('pdfjs-dist'),
+    // Package entry: its "browser" field stubs the Node-only fs/https imports.
+    import('pptxgenjs'),
+  ])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let PptxGenJS: any = pptxMod
+  for (let i = 0; i < 3 && typeof PptxGenJS !== 'function'; i++) PptxGenJS = PptxGenJS?.default
+  if (typeof PptxGenJS !== 'function') throw new Error('Could not load the PowerPoint builder.')
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+
+  const buf = new Uint8Array(await file.arrayBuffer())
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise
+  const numPages = doc.numPages
+  if (numPages > 200) throw new Error('This PDF has more than 200 pages — please split it first.')
+
+  const pptx = new PptxGenJS()
+  const MAX_PX = 1600 // longest edge of the rendered page image
+
+  for (let i = 1; i <= numPages; i++) {
+    onProgress(5 + ((i - 1) / numPages) * 88, `Converting page ${i} of ${numPages}…`)
+
+    const page = await doc.getPage(i)
+    const base = page.getViewport({ scale: 1 })
+    const scale = Math.min(2, MAX_PX / Math.max(base.width, base.height))
+    const viewport = page.getViewport({ scale })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.floor(viewport.width)
+    canvas.height = Math.floor(viewport.height)
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    await page.render({ canvasContext: ctx, viewport }).promise
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
+    // Free the canvas bitmap immediately — important for long documents.
+    canvas.width = canvas.height = 0
+
+    // Slide size is global in PowerPoint; use the first page's size (inches at 72 pt/in).
+    if (i === 1) {
+      pptx.defineLayout({ name: 'PDFPAGE', width: base.width / 72, height: base.height / 72 })
+      pptx.layout = 'PDFPAGE'
+    }
+    const slideW = (pptx.presLayout as { width: number }).width  // eslint-disable-line @typescript-eslint/no-explicit-any
+    const slideH = (pptx.presLayout as { height: number }).height // eslint-disable-line @typescript-eslint/no-explicit-any
+    // Fit this page inside the slide (handles PDFs whose pages differ in size).
+    const fit = Math.min(slideW / (base.width / 72), slideH / (base.height / 72))
+    const w = (base.width / 72) * fit
+    const h = (base.height / 72) * fit
+
+    const slide = pptx.addSlide()
+    slide.addImage({ data: dataUrl, x: (slideW - w) / 2, y: (slideH - h) / 2, w, h })
+
+    try {
+      const tc = await page.getTextContent()
+      const text = tc.items.map((it) => ('str' in it ? it.str : '')).join(' ').replace(/\s+/g, ' ').trim()
+      if (text) slide.addNotes(text)
+    } catch { /* text extraction is best-effort */ }
+
+    await new Promise<void>((r) => setTimeout(r, 0)) // keep the UI responsive
+  }
+
+  onProgress(95, 'Building PowerPoint file…')
+  const out = (await pptx.write({ outputType: 'blob' })) as Blob
+  onProgress(100, 'Done!')
+  return new Blob([out], {
+    type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  })
+}

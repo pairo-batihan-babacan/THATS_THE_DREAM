@@ -97,62 +97,6 @@ export const blogPosts: BlogPostMeta[] = [
     readingTime: '8 min read',
   },
   {
-    slug: 'mp3-vs-aac',
-    title: 'MP3 vs AAC: Which Audio Format Should You Use?',
-    description:
-      'A clear comparison of MP3 and AAC audio formats — sound quality, file size, compatibility, and when each format is the right choice.',
-    date: '2024-05-01',
-    readingTime: '6 min read',
-  },
-  {
-    slug: 'what-is-audio-normalization',
-    title: 'What Is Audio Normalization? LUFS, EBU R128 and Loudness Explained',
-    description:
-      'Understand what audio normalization means, how LUFS and EBU R128 loudness targets work, and when you should normalize your audio.',
-    date: '2024-05-03',
-    readingTime: '7 min read',
-  },
-  {
-    slug: 'how-to-extract-audio-from-video',
-    title: 'How to Extract Audio from a Video File',
-    description:
-      'Step-by-step guide to pulling the audio track out of any video file and saving it as MP3, WAV, FLAC, or any other format.',
-    date: '2024-05-05',
-    readingTime: '5 min read',
-  },
-  {
-    slug: 'how-to-reduce-audio-file-size',
-    title: 'How to Reduce Audio File Size Without Losing Quality',
-    description:
-      'Practical techniques to compress audio files — bitrate reduction, format conversion, and when lossless compression makes sense.',
-    date: '2024-05-07',
-    readingTime: '6 min read',
-  },
-  {
-    slug: 'flac-vs-mp3',
-    title: 'FLAC vs MP3: Is Lossless Audio Worth It?',
-    description:
-      'An honest comparison of FLAC and MP3 — sound quality differences, file sizes, compatibility, and which to choose for listening, archiving, and streaming.',
-    date: '2024-05-09',
-    readingTime: '6 min read',
-  },
-  {
-    slug: 'how-to-reduce-video-file-size',
-    title: 'How to Reduce Video File Size: A Complete Guide',
-    description:
-      'Everything you need to know about making video files smaller — codecs, CRF, resolution, bitrate, and the right settings for every use case.',
-    date: '2024-05-11',
-    readingTime: '8 min read',
-  },
-  {
-    slug: 'mp4-vs-mkv',
-    title: 'MP4 vs MKV: Key Differences Explained',
-    description:
-      'Compare MP4 and MKV video containers — compatibility, features, codec support, and which format to use for streaming, editing, and archiving.',
-    date: '2024-05-13',
-    readingTime: '6 min read',
-  },
-  {
     slug: 'jpeg-vs-png-vs-webp',
     title: 'JPEG vs PNG vs WebP: Which Image Format Should You Use?',
     description:

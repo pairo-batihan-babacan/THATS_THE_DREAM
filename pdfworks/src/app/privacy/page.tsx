@@ -8,17 +8,17 @@ const sections = [
   {
     icon: ShieldCheck,
     title: 'What we collect',
-    body: `We collect only what is necessary to provide the service. When you upload a file, it is temporarily stored on our servers to complete your requested conversion or operation. We do not require you to create an account or provide any personal information to use the tools.`,
+    body: `We collect only what is necessary to provide the service. Files you choose are processed entirely inside your browser; they are never uploaded to our servers. We do not require you to create an account or provide any personal information to use the tools.`,
   },
   {
     icon: Trash2,
-    title: 'File deletion',
-    body: `All uploaded files and processed outputs are automatically deleted from our servers within 30 minutes of upload. We do not archive, copy, or retain your files after deletion. No human on our team has access to your file contents.`,
+    title: 'File handling',
+    body: `Because processing happens on your device, we never receive, store, archive or copy your files, and no one on our team has access to their contents. Closing the tab releases them from memory.`,
   },
   {
     icon: Lock,
-    title: 'Encryption & transit security',
-    body: `All file transfers between your browser and our servers are encrypted using HTTPS/TLS. Files processed entirely in your browser (such as image conversions and PDF merging) never leave your device at all.`,
+    title: 'Security',
+    body: `The site is served over HTTPS/TLS. Since your files never leave your device, there is no file transfer to intercept. Third-party scripts are limited to advertising and are never given access to your files.`,
   },
   {
     icon: Eye,

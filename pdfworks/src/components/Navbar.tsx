@@ -31,7 +31,6 @@ const navData: NavCategory[] = [
       { label: 'Compress PDF',       slug: 'compress-pdf'      },
       { label: 'PDF Converter',      slug: 'pdf-converter'     },
       { label: 'PDF OCR',            slug: 'pdf-ocr'           },
-      { label: 'PPT to PDF',         slug: 'ppt-to-pdf'        },
       { label: 'PDF to PPT',         slug: 'pdf-to-ppt'        },
       { label: 'JPG to PDF',         slug: 'jpg-to-pdf'        },
       { label: 'PDF to JPG',         slug: 'pdf-to-jpg'        },
@@ -71,22 +70,6 @@ const navData: NavCategory[] = [
     ],
   },
   {
-    label: 'Audio Tools', slug: 'audio', cols: 1,
-    tools: [
-      { label: 'Audio Converter',        slug: 'audio-convert'        },
-      { label: 'Compress Audio',         slug: 'compress-audio'       },
-      { label: 'Extract Audio',          slug: 'extract-audio'        },
-      { label: 'Strip Audio Metadata',   slug: 'strip-audio-metadata' },
-    ],
-  },
-  {
-    label: 'Video Tools', slug: 'video', cols: 1,
-    tools: [
-      { label: 'Video Converter',   slug: 'video-convert'  },
-      { label: 'Compress Video',    slug: 'compress-video' },
-    ],
-  },
-  {
     label: 'Document Tools', slug: 'document', cols: 1,
     tools: [
       { label: 'OCR: Image to Text', slug: 'ocr-image-to-text' },
@@ -101,8 +84,6 @@ const navData: NavCategory[] = [
 const dropdownWidth: Record<string, string> = {
   'PDF Tools':      'min-w-[660px]',
   'Image Tools':    'min-w-[360px]',
-  'Audio Tools':    'min-w-[260px]',
-  'Video Tools':    'min-w-[260px]',
   'Document Tools': 'min-w-[260px]',
 }
 

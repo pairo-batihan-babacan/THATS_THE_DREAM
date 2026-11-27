@@ -16,8 +16,7 @@ import dynamic from 'next/dynamic'
 import type { Tool } from '@/lib/tools-registry'
 import type { ToolCategory } from '@/lib/tool-categories'
 import { ToolIcon } from '@/components/ToolIcon'
-import { submitJob } from '@/lib/api'
-import type { ProgressFn } from '@/lib/api'
+type ProgressFn = (pct: number, msg: string) => void
 import { getToolSeo } from '@/lib/seo-data'
 
 const PDFEditor = dynamic(() => import('@/components/pdf-editor/PDFEditor'), { ssr: false })
@@ -52,18 +51,10 @@ const IMAGE_ACCEPT: Accept = {
   'image/tiff': ['.tiff', '.tif'],
 }
 
-const VIDEO_ACCEPT: Accept = { 'video/*': ['.mp4', '.mkv', '.mov', '.avi', '.webm'] }
-const AUDIO_ACCEPT: Accept = { 'audio/*': ['.mp3', '.wav', '.ogg', '.flac', '.aac', '.m4a'] }
-
 function getAccept(tool: Tool): Accept {
   const overrides: Record<string, Accept> = {
     'word-to-pdf': {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-      'application/msword': ['.doc'],
-    },
-    'ppt-to-pdf': {
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
-      'application/vnd.ms-powerpoint': ['.ppt'],
     },
     'excel-to-pdf': {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
@@ -81,13 +72,9 @@ function getAccept(tool: Tool): Accept {
       'image/tiff': ['.tiff'],
     },
     'csv-to-json': { 'text/csv': ['.csv'] },
-    // extract-audio takes VIDEO as input, not audio
-    'extract-audio': VIDEO_ACCEPT,
   }
   if (overrides[tool.id]) return overrides[tool.id]
   if (tool.category === 'image') return IMAGE_ACCEPT
-  if (tool.category === 'audio') return AUDIO_ACCEPT
-  if (tool.category === 'video') return VIDEO_ACCEPT
   return PDF_ACCEPT
 }
 
@@ -107,8 +94,6 @@ function getOutputExtension(tool: Tool): string {
   if (tool.id === 'ocr-image-to-text' || tool.id === 'pdf-ocr') return 'txt'
   if (tool.id === 'html-to-pdf' || tool.id === 'markdown-to-pdf') return 'pdf'
   if (tool.id === 'pdf-to-jpg') return 'zip'
-  if (tool.category === 'audio') return 'mp3'
-  if (tool.category === 'video') return 'mp4'
   if (tool.category === 'image') return 'jpg'
   return 'pdf'
 }
@@ -122,6 +107,11 @@ function extFromMime(mime: string): string {
     'image/webp': 'webp',
     'image/bmp': 'bmp',
     'text/plain': 'txt',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+    'application/json': 'json',
+    'application/zip': 'zip',
   }
   return map[mime] ?? 'bin'
 }
@@ -156,30 +146,28 @@ interface OptionsState {
 const REAL_TOOLS = new Set([
   'compress-pdf', 'merge-pdf', 'split-pdf', 'rotate-pdf',
   'delete-pages', 'extract-pages', 'number-pages',
-  'watermark-pdf', 'flatten-pdf',
+  'watermark-pdf', 'flatten-pdf', 'pdf-to-ppt',
   'pdf-ocr', 'ocr-image-to-text',
   'image-compress', 'image-resize', 'image-convert', 'strip-exif',
 ])
 
 // Tools where showing before→after file size is meaningful (compression / resize / format change)
 const SIZE_CHANGE_TOOLS = new Set([
-  'compress-pdf', 'image-compress', 'compress-audio', 'compress-video',
+  'compress-pdf', 'image-compress',
   'image-resize', 'image-convert', 'png-to-jpg', 'heic-to-jpg',
 ])
 
 // Tools that support batch mode (one input file → one output file)
 const BATCH_SUPPORTED = new Set([
-  'compress-pdf', 'flatten-pdf',
-  'pdf-to-word', 'word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf', 'pdf-to-excel',
+  'compress-pdf', 'flatten-pdf', 'pdf-to-ppt',
+  'pdf-to-word', 'word-to-pdf', 'excel-to-pdf', 'pdf-to-excel',
   'image-compress', 'image-resize', 'image-convert',
   'png-to-jpg', 'heic-to-jpg',
-  'audio-convert', 'compress-audio', 'extract-audio',
-  'video-convert', 'compress-video',
 ])
 
-// Tools that call the FastAPI backend (async job queue)
-const SERVER_TOOLS = new Set([
-  'word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf',
+// Conversion tools — all run in the browser via lib/processors/convert.ts
+const CONVERT_TOOLS = new Set([
+  'word-to-pdf', 'excel-to-pdf',
   'pdf-to-word', 'pdf-to-jpg', 'jpg-to-pdf',
   'html-to-pdf', 'markdown-to-pdf',
   'csv-to-json',
@@ -188,108 +176,40 @@ const SERVER_TOOLS = new Set([
   'protect-pdf',
   'pdf-to-excel',
   'heic-to-jpg', 'png-to-jpg',
-  'audio-convert', 'compress-audio', 'extract-audio',
-  'video-convert', 'compress-video',
 ])
 
-// Map tool IDs to their backend endpoint and output file extension
-const SERVER_TOOL_ENDPOINTS: Record<string, string> = {
-  'word-to-pdf':      '/api/pdf/word-to-pdf',
-  'ppt-to-pdf':       '/api/pdf/ppt-to-pdf',
-  'excel-to-pdf':     '/api/pdf/excel-to-pdf',
-  'pdf-to-word':      '/api/pdf/to-word',
-  'pdf-to-jpg':       '/api/pdf/to-images',
-  'jpg-to-pdf':       '/api/pdf/from-images',
-  'html-to-pdf':      '/api/document/html-to-pdf',
-  'markdown-to-pdf':  '/api/document/markdown-to-pdf',
-  'csv-to-json':      '/api/document/csv-to-json',
-  'strip-metadata':   '/api/pdf/strip-metadata',
-  'unlock-pdf':       '/api/pdf/unlock',
-  'protect-pdf':      '/api/pdf/protect',
-  'pdf-to-excel':     '/api/pdf/to-excel',
-  'heic-to-jpg':      '/api/image/convert',
-  'png-to-jpg':       '/api/image/convert',
-  'audio-convert':          '/api/audio/convert',
-  'compress-audio':         '/api/audio/compress',
-  'extract-audio':          '/api/audio/extract-from-video',
-  'strip-audio-metadata':   '/api/audio/strip-metadata',
-  'video-convert':    '/api/video/convert',
-  'compress-video':   '/api/video/compress',
-}
-
-function getServerOutputExt(toolId: string, outputFormat: string): string {
-  const map: Record<string, string> = {
-    'pdf-to-word':    'docx',
-    'pdf-to-jpg':     'zip',
-    'csv-to-json':    'json',
-    'pdf-to-excel':   'xlsx',
-    'extract-audio':  'mp3',
-    'compress-audio': 'mp3',
-    'compress-video': 'mp4',
-    'png-to-jpg':     'jpg',
-    'heic-to-jpg':    'jpg',
-  }
-  if (toolId === 'audio-convert') return outputFormat || 'mp3'
-  if (toolId === 'video-convert') return outputFormat || 'mp4'
-  if (toolId === 'strip-audio-metadata') return outputFormat || 'mp3'
-  return map[toolId] ?? 'pdf'
-}
-
-async function runServerTool(
+async function runConvertTool(
   toolId: string,
   files: File[],
   options: OptionsState,
   onProgress: ProgressFn,
 ): Promise<Blob> {
-  const endpoint = SERVER_TOOL_ENDPOINTS[toolId]
-  if (!endpoint) throw new Error(`No endpoint configured for tool: ${toolId}`)
-
-  const fd = new FormData()
-
+  const c = await import('@/lib/processors/convert')
+  const f = files[0]
   switch (toolId) {
-    case 'jpg-to-pdf':
-      for (const f of files) fd.append('files', f)
-      break
-    case 'unlock-pdf':
-      fd.append('file', files[0])
-      fd.append('password', options.password)
-      break
-    case 'protect-pdf':
-      fd.append('file', files[0])
-      fd.append('password', options.password)
-      break
-    case 'heic-to-jpg':
-    case 'png-to-jpg':
-      fd.append('file', files[0])
-      fd.append('target_format', 'jpg')
-      break
-    case 'audio-convert':
-      fd.append('file', files[0])
-      fd.append('target_format', options.outputFormat || 'mp3')
-      break
-    case 'compress-audio': {
-      const bitrateMap: Record<string, string> = { low: '64k', medium: '128k', high: '320k' }
-      fd.append('file', files[0])
-      fd.append('bitrate', bitrateMap[options.compressionLevel] ?? '128k')
-      break
+    case 'word-to-pdf':      return c.wordToPdf(f, onProgress)
+    case 'excel-to-pdf':     return c.excelToPdf(f, onProgress)
+    case 'pdf-to-word':      return c.pdfToWord(f, onProgress)
+    case 'pdf-to-excel':     return c.pdfToExcel(f, onProgress)
+    case 'pdf-to-jpg':       return c.pdfToJpg(f, onProgress)
+    case 'jpg-to-pdf':       return c.imagesToPdf(files, onProgress)
+    case 'html-to-pdf':      return c.htmlFileToPdf(f, onProgress)
+    case 'markdown-to-pdf':  return c.markdownFileToPdf(f, onProgress)
+    case 'csv-to-json':      return c.csvToJson(f, onProgress)
+    case 'strip-metadata':   return c.stripPdfMetadata(f, onProgress)
+    case 'unlock-pdf':       return c.unlockPdf(f, options.password, onProgress)
+    case 'protect-pdf':      return c.protectPdfAes(f, options.password, onProgress)
+    case 'heic-to-jpg':      return c.heicToJpg(f, onProgress)
+    case 'png-to-jpg': {
+      const { convertImage } = await import('@/lib/processors/image')
+      return convertImage(f, 'jpg', onProgress)
     }
-    case 'video-convert':
-      fd.append('file', files[0])
-      fd.append('target_format', options.outputFormat || 'mp4')
-      break
-    case 'compress-video':
-      fd.append('file', files[0])
-      fd.append('quality', options.compressionLevel || 'medium')
-      break
     default:
-      fd.append('file', files[0])
-      break
+      throw new Error(`No converter for tool: ${toolId}`)
   }
-
-  return submitJob(endpoint, fd, onProgress)
 }
 
-// Processes a single file through the appropriate pipeline (server or client-side).
+// Processes a single file through the appropriate pipeline (all in the browser).
 // Used by BatchModePanel to process files one by one.
 async function processSingleFile(
   toolId: string,
@@ -297,15 +217,20 @@ async function processSingleFile(
   options: OptionsState,
   onProgress: ProgressFn,
 ): Promise<{ blob: Blob; ext: string }> {
-  if (SERVER_TOOLS.has(toolId)) {
-    const blob = await runServerTool(toolId, [file], options, onProgress)
-    return { blob, ext: getServerOutputExt(toolId, options.outputFormat) }
+  if (CONVERT_TOOLS.has(toolId)) {
+    const blob = await runConvertTool(toolId, [file], options, onProgress)
+    return { blob, ext: extFromMime(blob.type) }
   }
   let blob: Blob
   switch (toolId) {
     case 'compress-pdf': {
       const { compressPdf } = await import('@/lib/processors/pdf')
       blob = await compressPdf(file, options.compressionLevel as 'low' | 'medium' | 'high', onProgress)
+      break
+    }
+    case 'pdf-to-ppt': {
+      const { pdfToPptx } = await import('@/lib/processors/pdf')
+      blob = await pdfToPptx(file, onProgress)
       break
     }
     case 'flatten-pdf': {
@@ -362,10 +287,8 @@ const DEFAULT_OPTIONS: OptionsState = {
   height: '',
 }
 
-function getDefaultOptions(toolId: string): OptionsState {
+function getDefaultOptions(): OptionsState {
   const defaults = { ...DEFAULT_OPTIONS }
-  if (toolId === 'audio-convert') defaults.outputFormat = 'mp3'
-  if (toolId === 'video-convert') defaults.outputFormat = 'mp4'
   return defaults
 }
 
@@ -373,8 +296,6 @@ const TOOLS_WITH_OPTIONS = [
   'compress-pdf', 'image-compress', 'split-pdf', 'extract-pages', 'delete-pages',
   'rotate-pdf', 'watermark-pdf', 'protect-pdf', 'unlock-pdf',
   'image-convert', 'png-to-jpg', 'heic-to-jpg', 'image-resize',
-  'compress-audio', 'audio-convert',
-  'compress-video', 'video-convert',
 ]
 
 // ─── Tooltip ─────────────────────────────────────────────────────────────────
@@ -505,74 +426,6 @@ function ToolOptions({
         value={options.compressionLevel}
         onChange={(lvl) => onChange({ compressionLevel: lvl })}
       />
-    )
-  }
-
-  if (toolId === 'compress-audio') {
-    return (
-      <QualityButtons
-        value={options.compressionLevel}
-        onChange={(lvl) => onChange({ compressionLevel: lvl })}
-      />
-    )
-  }
-
-  if (toolId === 'compress-video') {
-    return (
-      <QualityButtons
-        value={options.compressionLevel}
-        onChange={(lvl) => onChange({ compressionLevel: lvl })}
-      />
-    )
-  }
-
-  if (toolId === 'audio-convert') {
-    const formats = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac']
-    return (
-      <div>
-        <label className={labelCls}>Output Format</label>
-        <div className="flex gap-2 flex-wrap">
-          {formats.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => onChange({ outputFormat: f })}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold border uppercase transition-all ${
-                options.outputFormat === f
-                  ? 'bg-purple-600 border-purple-500 text-white'
-                  : 'bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-600'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  if (toolId === 'video-convert') {
-    const formats = ['mp4', 'mkv', 'mov', 'avi', 'webm']
-    return (
-      <div>
-        <label className={labelCls}>Output Format</label>
-        <div className="flex gap-2 flex-wrap">
-          {formats.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => onChange({ outputFormat: f })}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold border uppercase transition-all ${
-                options.outputFormat === f
-                  ? 'bg-purple-600 border-purple-500 text-white'
-                  : 'bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-600'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      </div>
     )
   }
 
@@ -712,19 +565,16 @@ function ToolOptions({
 // ─── How To section ───────────────────────────────────────────────────────────
 
 const NO_OPTIONS_TOOLS = [
-  'pdf-to-word', 'word-to-pdf', 'pdf-to-ppt', 'ppt-to-pdf', 'pdf-to-excel', 'excel-to-pdf',
+  'pdf-to-word', 'word-to-pdf', 'pdf-to-ppt', 'pdf-to-excel', 'excel-to-pdf',
   'pdf-to-jpg', 'jpg-to-pdf', 'html-to-pdf', 'markdown-to-pdf',
-  'heic-to-jpg', 'png-to-jpg', 'strip-exif', 'strip-metadata', 'strip-audio-metadata', 'flatten-pdf',
-  'csv-to-json', 'ocr-image-to-text', 'extract-audio',
+  'heic-to-jpg', 'png-to-jpg', 'strip-exif', 'strip-metadata', 'flatten-pdf',
+  'csv-to-json', 'ocr-image-to-text',
 ]
 
 function getHowToSteps(tool: Tool): { title: string; description: string }[] {
   const fileType =
     tool.category === 'image' ? 'image'
-    : tool.category === 'audio' ? 'audio file'
-    : tool.category === 'video' ? 'video file'
     : tool.id === 'word-to-pdf' ? 'Word document'
-    : tool.id === 'ppt-to-pdf' ? 'PowerPoint file'
     : tool.id === 'excel-to-pdf' ? 'Excel spreadsheet'
     : tool.id === 'csv-to-json' ? 'CSV file'
     : 'PDF'
@@ -740,7 +590,7 @@ function getHowToSteps(tool: Tool): { title: string; description: string }[] {
     },
     {
       title: 'Download instantly',
-      description: `Click the "${tool.name}" button and your processed file is ready in seconds. Files are deleted from our servers in 30 minutes.`,
+      description: `Click the "${tool.name}" button and your processed file is ready in seconds. Everything happens in your browser — your file never leaves your device.`,
     },
   ]
 
@@ -1307,7 +1157,7 @@ function FileToolInterface({
   const [files, setFiles]       = useState<File[]>([])
   const [progress, setProgress] = useState(0)
   const [statusMsg, setStatusMsg] = useState('')
-  const [options, setOptions]   = useState<OptionsState>(() => getDefaultOptions(tool.id))
+  const [options, setOptions]   = useState<OptionsState>(() => getDefaultOptions())
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null)
   const [outputUrl, setOutputUrl]   = useState('')
   const [outputExt, setOutputExt]   = useState('')
@@ -1363,11 +1213,11 @@ function FileToolInterface({
       setStatusMsg(msg)
     }
 
-    // ── SERVER TOOLS — call FastAPI backend ───────────────────────────────
-    if (SERVER_TOOLS.has(tool.id)) {
+    // ── CONVERSION TOOLS — all run in the browser (lib/processors/convert.ts) ──
+    if (CONVERT_TOOLS.has(tool.id)) {
       try {
-        const blob = await runServerTool(tool.id, files, options, onProgress)
-        const ext = getServerOutputExt(tool.id, options.outputFormat)
+        const blob = await runConvertTool(tool.id, files, options, onProgress)
+        const ext = extFromMime(blob.type)
         const url = URL.createObjectURL(blob)
         setOutputBlob(blob)
         setOutputUrl(url)
@@ -1446,6 +1296,11 @@ function FileToolInterface({
         case 'flatten-pdf': {
           const { flattenPdf } = await import('@/lib/processors/pdf')
           blob = await flattenPdf(files[0], onProgress)
+          break
+        }
+        case 'pdf-to-ppt': {
+          const { pdfToPptx } = await import('@/lib/processors/pdf')
+          blob = await pdfToPptx(files[0], onProgress)
           break
         }
         // ── OCR ────────────────────────────────────────────────────────────
@@ -1628,7 +1483,7 @@ function FileToolInterface({
                   <p className="text-gray-500 text-sm mb-6">or click to browse files</p>
                   <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
                     <Shield className="w-3.5 h-3.5" />
-                    Files deleted in 30 min · No account needed
+                    Runs in your browser · No account needed
                   </span>
                 </div>
                 {isBatchSupported && (
@@ -1950,10 +1805,10 @@ function FileToolInterface({
 
         {/* Privacy badges */}
         <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-gray-600 mb-14">
-          <Tooltip label="Permanently deleted from our servers within 30 minutes">
+          <Tooltip label="Processed entirely in your browser — nothing is uploaded">
             <span className="flex items-center gap-1.5 cursor-default">
               <Shield className="w-3.5 h-3.5 text-green-500" />
-              Files deleted in 30 min
+              Files never leave your device
             </span>
           </Tooltip>
           <Tooltip label="No sign-up, no email, no profile — open and use">
@@ -4508,7 +4363,7 @@ function StripMetadataInterface({
     setStage('processing')
     setProgress(0)
     try {
-      const blob = await runServerTool(
+      const blob = await runConvertTool(
         'strip-metadata', [file], DEFAULT_OPTIONS,
         (pct) => setProgress(pct),
       )
@@ -6333,7 +6188,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
 function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
   const converters = [
     { id: 'word-to-pdf',   icon: 'FileText',   label: 'Word → PDF',   desc: 'Convert .docx / .doc to PDF',          color: '#3b82f6' },
-    { id: 'ppt-to-pdf',    icon: 'FileText',   label: 'PPT → PDF',    desc: 'Convert .pptx / .ppt to PDF',           color: '#f97316' },
+    { id: 'pdf-to-ppt',    icon: 'FileText',   label: 'PDF → PPT',    desc: 'Turn each PDF page into a slide',       color: '#f97316' },
     { id: 'excel-to-pdf',  icon: 'FileText',   label: 'Excel → PDF',  desc: 'Convert .xlsx / .xls to PDF',           color: '#22c55e' },
     { id: 'pdf-to-word',   icon: 'FileText',   label: 'PDF → Word',   desc: 'Extract PDF content to .docx',          color: '#3b82f6' },
     { id: 'pdf-to-jpg',    icon: 'ImageIcon',  label: 'PDF → Images', desc: 'Export each page as a JPEG image',       color: '#a855f7' },
@@ -6351,7 +6206,7 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
             <RefreshCw className="w-8 h-8 text-red-500" />
           </div>
           <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-3">PDF Converter</h1>
-          <p className="text-gray-500 max-w-lg mx-auto">Choose a conversion to get started. All conversions run securely on our server.</p>
+          <p className="text-gray-500 max-w-lg mx-auto">Choose a conversion to get started. All conversions run privately in your browser.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

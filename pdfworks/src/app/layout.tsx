@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: '%s | PDFworks.io',
   },
   description:
-    'Convert, compress, merge, split, edit, sign, and secure PDFs — plus image, audio, video, and document tools. 100% free. No account needed. Files auto-deleted in 30 minutes. Built for privacy.',
+    'Convert, compress, merge, split, edit, sign, and secure PDFs — plus image and document tools. 100% free. No account needed. Files never leave your device. Built for privacy.',
   keywords: [
     'PDF tools',
     'free PDF converter',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'PDFworks.io — Free PDF & File Tools. No Signup. No Tracking.',
     description:
-      'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, audio, and video — completely free.',
+      'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, and documents — completely free.',
     type: 'website',
     url: 'https://pdfworks.io',
     siteName: 'PDFworks.io',
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'PDFworks.io — Free PDF & File Tools. No Signup. No Tracking.',
     description:
-      'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, audio, and video — completely free.',
+      'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, and documents — completely free.',
     site: '@pdfworksio',
   },
   robots: { index: true, follow: true },

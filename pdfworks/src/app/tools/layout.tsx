@@ -3,11 +3,11 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'All Tools — PDFworks.io',
   description:
-    'Browse all 51 free tools on PDFworks: compress, merge, split, convert, OCR, resize, and more — for PDFs, images, documents, audio, and video. No account required.',
+    'Browse all 40 free tools on PDFworks: compress, merge, split, convert, OCR, resize, and more — for PDFs, images, and documents. No account required.',
   openGraph: {
     title: 'All Tools — PDFworks.io',
     description:
-      '51 free file tools. No sign-up. No watermarks. No limits. PDFs, images, documents, audio, and video — all in one place.',
+      '40 free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.',
     type: 'website',
     url: 'https://pdfworks.io/tools',
     siteName: 'PDFworks.io',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'All Tools — PDFworks.io',
     description:
-      '51 free file tools. No sign-up. No watermarks. No limits. PDFs, images, documents, audio, and video — all in one place.',
+      '40 free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.',
     site: '@pdfworksio',
     images: ['/og-image.png'],
   },

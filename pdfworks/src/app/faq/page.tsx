@@ -4,7 +4,7 @@ import { readFaq } from '@/lib/content'
 export const metadata: Metadata = {
   title: 'FAQ — Frequently Asked Questions',
   description:
-    'Answers to the most common questions about PDFworks: file privacy, deletion policy, supported formats, PDF passwords, audio normalization, video encoding, and pricing.',
+    'Answers to the most common questions about PDFworks: file privacy, deletion policy, supported formats, PDF passwords, and pricing.',
   openGraph: {
     title: 'PDFworks FAQ — Frequently Asked Questions',
     description:
