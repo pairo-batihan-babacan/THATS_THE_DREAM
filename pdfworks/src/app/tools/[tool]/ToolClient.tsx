@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useDropzone, type Accept } from 'react-dropzone'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -9,18 +10,15 @@ import {
   ChevronRight, Home, ArrowLeft, RotateCcw, RotateCw,
   Loader2, FileText, Zap, Shield, Trash2, Plus, Copy, Eye,
   MapPin, Camera, SlidersHorizontal, CalendarDays, ImageIcon, AlertTriangle, Info,
-  Pen, ExternalLink,
-  ClipboardList, PenSquare, BookOpen, EyeOff, RefreshCw, ArrowRight,
+  ClipboardList, EyeOff, RefreshCw, ArrowRight,
 } from 'lucide-react'
-import dynamic from 'next/dynamic'
 import type { Tool } from '@/lib/tools-registry'
 import type { ToolCategory } from '@/lib/tool-categories'
 import { ToolIcon } from '@/components/ToolIcon'
 type ProgressFn = (pct: number, msg: string) => void
 import { getToolSeo } from '@/lib/seo-data'
 
-const PDFEditor = dynamic(() => import('@/components/pdf-editor/PDFEditor'), { ssr: false })
-const SignaturePad = dynamic(() => import('@/components/pdf-editor/SignaturePad'), { ssr: false })
+import SignPdfTool from './SignPdfTool'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -329,11 +327,37 @@ function Tooltip({ children, label }: { children: React.ReactNode; label: string
 
 // ─── Breadcrumb ───────────────────────────────────────────────────────────────
 
+/** Leaves the tool: back to where the user came from, or the tools list. */
+function CloseToolButton() {
+  const router = useRouter()
+  const close = () => {
+    try {
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+        router.back()
+        return
+      }
+    } catch { /* fall through */ }
+    router.push('/tools')
+  }
+  return (
+    <button
+      type="button"
+      onClick={close}
+      data-tool-close
+      aria-label="Close this tool and go back"
+      className="flex-shrink-0 inline-flex items-center gap-1.5 h-9 pl-3 pr-4 rounded-full bg-sage dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm font-semibold hover:bg-mint dark:hover:bg-gray-700 transition-colors"
+    >
+      <X className="w-4 h-4" />
+      Close
+    </button>
+  )
+}
+
 function Breadcrumb({ tool, category }: { tool: Tool; category: ToolCategory | undefined }) {
   return (
     <div className="border-b border-gray-200 dark:border-gray-800/60 bg-gray-100/50 dark:bg-gray-900/30">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <nav className="flex items-center gap-0.5 text-xs text-gray-600 dark:text-gray-500 overflow-x-auto scrollbar-hide whitespace-nowrap">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+        <nav className="flex items-center gap-0.5 text-xs text-gray-600 dark:text-gray-500 overflow-x-auto scrollbar-hide whitespace-nowrap min-w-0">
           <Link href="/" className="flex items-center gap-1 py-2 px-1.5 rounded hover:text-gray-900 dark:hover:text-gray-300 transition-colors active:opacity-70">
             <Home className="w-3 h-3" />
             Home
@@ -353,6 +377,7 @@ function Breadcrumb({ tool, category }: { tool: Tool; category: ToolCategory | u
           <ChevronRight className="w-3 h-3 text-gray-700 flex-shrink-0" />
           <span className="text-gray-900 dark:text-gray-300 py-2 px-1.5">{tool.name}</span>
         </nav>
+        <CloseToolButton />
       </div>
     </div>
   )
@@ -5073,363 +5098,8 @@ function StripExifInterface({
   )
 }
 
-// ─── PDF Reader Interface ─────────────────────────────────────────────────────
-
-function PdfReaderInterface({ tool, category }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
-  const [fileUrl, setFileUrl] = useState('')
-  const [fileName, setFileName] = useState('')
-
-  const onDrop = useCallback((files: File[]) => {
-    if (!files[0]) return
-    if (fileUrl) URL.revokeObjectURL(fileUrl)
-    setFileName(files[0].name)
-    setFileUrl(URL.createObjectURL(files[0]))
-  }, [fileUrl])
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { 'application/pdf': ['.pdf'] },
-    maxFiles: 1,
-    onDrop,
-  })
-
-  useEffect(() => () => { if (fileUrl) URL.revokeObjectURL(fileUrl) }, [fileUrl])
-
-  if (!fileUrl) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-        <Breadcrumb tool={tool} category={category} />
-        <div className="flex-1 flex items-center justify-center px-4 py-16">
-          <div className="w-full max-w-lg">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 rounded-2xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-                <BookOpen className="w-8 h-8 text-red-500" />
-              </div>
-              <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">PDF Reader</h1>
-              <p className="text-gray-600 dark:text-gray-500">Open and read any PDF directly in your browser — no install required.</p>
-            </div>
-            <div
-              {...getRootProps()}
-              className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-colors ${
-                isDragActive
-                  ? 'border-red-400 bg-red-50 dark:bg-red-500/10'
-                  : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-900/50'
-              }`}
-            >
-              <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
-              <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                {isDragActive ? 'Drop your PDF here' : 'Drop a PDF or click to browse'}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Files stay in your browser — nothing is uploaded</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="h-screen flex flex-col bg-gray-100 dark:bg-gray-950">
-      <div className="flex-shrink-0 flex items-center gap-3 px-4 py-2.5 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <BookOpen className="w-4 h-4 text-red-500 flex-shrink-0" />
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{fileName}</span>
-        </div>
-        <a
-          href={fileUrl}
-          download={fileName}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
-        >
-          <Download className="w-3.5 h-3.5" /> Download
-        </a>
-        <a
-          href={fileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
-        >
-          <ExternalLink className="w-3.5 h-3.5" /> New tab
-        </a>
-        <button
-          onClick={() => { URL.revokeObjectURL(fileUrl); setFileUrl(''); setFileName('') }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
-        >
-          Open another
-        </button>
-      </div>
-      <iframe
-        src={fileUrl}
-        className="flex-1 w-full border-0"
-        title="PDF Viewer"
-      />
-    </div>
-  )
-}
-
-// ─── Sign PDF Interface ───────────────────────────────────────────────────────
-
-interface SigPlacement {
-  pageIndex: number   // 0-based
-  xFrac: number; yFrac: number; wFrac: number; hFrac: number
-  dataUrl: string
-}
-
 function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
-  const [file, setFile]               = useState<File | null>(null)
-  const [pageCanvases, setPageCanvases] = useState<string[]>([])  // data URLs
-  const [numPages, setNumPages]       = useState(0)
-  const [loading, setLoading]         = useState(false)
-  const [showSigPad, setShowSigPad]   = useState(false)
-  const [sigDataUrl, setSigDataUrl]   = useState('')
-  const [placements, setPlacements]   = useState<SigPlacement[]>([])
-  const [placing, setPlacing]         = useState(false)
-  const [saving, setSaving]           = useState(false)
-  const [done, setDone]               = useState(false)
-  const [outputUrl, setOutputUrl]     = useState('')
-  const [outputName, setOutputName]   = useState('')
-  const viewerRef = useRef<HTMLDivElement>(null)
-
-  const onDrop = useCallback(async (files: File[]) => {
-    if (!files[0]) return
-    setFile(files[0])
-    setLoading(true)
-    setPageCanvases([])
-    setPlacements([])
-    setDone(false)
-    try {
-      const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`
-      const buf = await files[0].arrayBuffer()
-      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
-      setNumPages(doc.numPages)
-      const urls: string[] = []
-      for (let i = 1; i <= doc.numPages; i++) {
-        const page = await doc.getPage(i)
-        const vp = page.getViewport({ scale: 1 })
-        const scale = Math.min(1.5, 900 / vp.width)
-        const svp = page.getViewport({ scale })
-        const cv = document.createElement('canvas')
-        cv.width = svp.width; cv.height = svp.height
-        await page.render({ canvasContext: cv.getContext('2d')!, viewport: svp }).promise
-        urls.push(cv.toDataURL('image/jpeg', 0.92))
-        page.cleanup()
-      }
-      setPageCanvases(urls)
-      doc.destroy()
-    } catch { /* ignore */ }
-    setLoading(false)
-  }, [])
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { 'application/pdf': ['.pdf'] },
-    maxFiles: 1,
-    onDrop,
-  })
-
-  const handleInsertSig = (dataUrl: string) => {
-    setSigDataUrl(dataUrl)
-    setShowSigPad(false)
-    setPlacing(true)
-  }
-
-  const handlePageClick = (e: React.MouseEvent<HTMLDivElement>, pageIdx: number) => {
-    if (!placing || !sigDataUrl) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const xFrac = (e.clientX - rect.left) / rect.width
-    const yFrac = (e.clientY - rect.top) / rect.height
-    const wFrac = 0.25
-    const hFrac = wFrac * (rect.width / rect.height) * 0.25
-    setPlacements(prev => [...prev, { pageIndex: pageIdx, xFrac: Math.max(0, xFrac - wFrac/2), yFrac: Math.max(0, yFrac - hFrac/2), wFrac, hFrac, dataUrl: sigDataUrl }])
-    setPlacing(false)
-  }
-
-  const removePlacement = (idx: number) => setPlacements(prev => prev.filter((_, i) => i !== idx))
-
-  const applyAndDownload = async () => {
-    if (!file || placements.length === 0) return
-    setSaving(true)
-    try {
-      const { PDFDocument } = await import('pdf-lib')
-      const buf = await file.arrayBuffer()
-      const pdfDoc = await PDFDocument.load(buf)
-      const pages = pdfDoc.getPages()
-
-      for (const pl of placements) {
-        const page = pages[pl.pageIndex]
-        if (!page) continue
-        const { width: pw, height: ph } = page.getSize()
-        const imgBytes = await fetch(pl.dataUrl).then(r => r.arrayBuffer())
-        const img = await pdfDoc.embedPng(imgBytes)
-        const x = pl.xFrac * pw
-        const y = ph - (pl.yFrac + pl.hFrac) * ph
-        const w = pl.wFrac * pw
-        const h = pl.hFrac * ph
-        page.drawImage(img, { x, y, width: w, height: h })
-      }
-
-      const bytes = await pdfDoc.save()
-      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
-      const url = URL.createObjectURL(blob)
-      const name = file.name.replace(/\.pdf$/i, '') + '_signed.pdf'
-      setOutputUrl(url)
-      setOutputName(name)
-      setDone(true)
-    } catch { /* ignore */ }
-    setSaving(false)
-  }
-
-  if (!file) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-        <Breadcrumb tool={tool} category={category} />
-        <div className="flex-1 flex items-center justify-center px-4 py-16">
-          <div className="w-full max-w-lg">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 rounded-2xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-                <PenSquare className="w-8 h-8 text-red-500" />
-              </div>
-              <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Sign PDF</h1>
-              <p className="text-gray-600 dark:text-gray-500">Draw or type your signature and place it anywhere on your PDF.</p>
-            </div>
-            <div
-              {...getRootProps()}
-              className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-colors ${
-                isDragActive ? 'border-red-400 bg-red-50 dark:bg-red-500/10' : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-900/50'
-              }`}
-            >
-              <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
-              <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{isDragActive ? 'Drop your PDF here' : 'Drop a PDF or click to browse'}</p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Signing happens in your browser — file is never uploaded</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
-          <p className="text-gray-600 dark:text-gray-500 text-sm">Loading PDF…</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (done) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-        <Breadcrumb tool={tool} category={category} />
-        <div className="flex-1 flex items-center justify-center px-4">
-          <div className="text-center">
-            <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Signed!</h2>
-            <p className="text-gray-600 dark:text-gray-500 mb-8">Your signature has been applied to the PDF.</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={outputUrl} download={outputName}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
-                <Download className="w-4 h-4" /> Download Signed PDF
-              </a>
-              <button onClick={() => { setFile(null); setPageCanvases([]); setPlacements([]); setDone(false); setOutputUrl(''); setSigDataUrl('') }}
-                className="px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 font-semibold hover:border-gray-400 transition-colors">
-                Sign another
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-      <Breadcrumb tool={tool} category={category} />
-      <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6">
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-black text-gray-900 dark:text-white truncate">{file.name}</h1>
-            <p className="text-xs text-gray-600 dark:text-gray-500">{numPages} page{numPages !== 1 ? 's' : ''}</p>
-          </div>
-          {placements.length === 0 ? (
-            <button
-              onClick={() => setShowSigPad(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-500 transition-colors"
-            >
-              <Pen className="w-4 h-4" /> Create Signature
-            </button>
-          ) : (
-            <>
-              <button onClick={() => setShowSigPad(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-sm font-semibold hover:border-gray-400 transition-colors">
-                <Pen className="w-4 h-4" /> New Signature
-              </button>
-              <button onClick={applyAndDownload} disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-500 disabled:opacity-50 transition-colors">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                {saving ? 'Saving…' : 'Apply & Download'}
-              </button>
-            </>
-          )}
-        </div>
-
-        {placing && (
-          <div className="mb-4 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 text-sm font-medium">
-            Click anywhere on a page to place your signature
-          </div>
-        )}
-
-        {/* Pages */}
-        <div ref={viewerRef} className="space-y-6">
-          {pageCanvases.map((src, pageIdx) => (
-            <div key={pageIdx}>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 font-medium">Page {pageIdx + 1}</p>
-              <div
-                className={`relative inline-block rounded-lg overflow-hidden shadow-md w-full ${placing ? 'cursor-crosshair' : 'cursor-default'}`}
-                onClick={(e) => handlePageClick(e, pageIdx)}
-              >
-                <img src={src} alt={`Page ${pageIdx + 1}`} className="w-full block" draggable={false} />
-                {/* Signature overlays on this page */}
-                {placements.filter(p => p.pageIndex === pageIdx).map((pl, plIdx) => {
-                  const globalIdx = placements.indexOf(pl)
-                  return (
-                    <div
-                      key={plIdx}
-                      className="absolute border-2 border-blue-500 group"
-                      style={{
-                        left: `${pl.xFrac * 100}%`,
-                        top: `${pl.yFrac * 100}%`,
-                        width: `${pl.wFrac * 100}%`,
-                        height: `${pl.hFrac * 100}%`,
-                      }}
-                    >
-                      <img src={pl.dataUrl} alt="Signature" className="w-full h-full object-contain" />
-                      <button
-                        onClick={(e) => { e.stopPropagation(); removePlacement(globalIdx) }}
-                        className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {showSigPad && (
-        <SignaturePad
-          onInsert={handleInsertSig}
-          onClose={() => setShowSigPad(false)}
-        />
-      )}
-    </div>
-  )
+  return <SignPdfTool header={<Breadcrumb tool={tool} category={category} />} />
 }
 
 // ─── PDF Form Filler Interface ────────────────────────────────────────────────
@@ -5674,17 +5344,13 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No fillable fields found</h2>
             <p className="text-gray-600 dark:text-gray-500 text-sm mb-6">
-              This PDF doesn&apos;t have interactive form fields. Try using the PDF Editor to add text manually.
+              This PDF doesn&apos;t have interactive form fields. This PDF has no form fields to fill.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button onClick={resetAll}
                 className="px-5 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-500 transition-colors">
                 Try another PDF
               </button>
-              <Link href="/tools/edit-pdf"
-                className="px-5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 font-semibold text-sm hover:border-gray-400 transition-colors text-center">
-                Open PDF Editor
-              </Link>
             </div>
           </div>
         </div>
@@ -6224,7 +5890,7 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
                 <p className="font-bold text-gray-900 dark:text-white text-sm">{conv.label}</p>
                 <p className="text-xs text-gray-600 dark:text-gray-500 truncate">{conv.desc}</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-700 dark:text-gray-300 dark:text-gray-700 group-hover:text-gray-500 dark:group-hover:text-gray-400 transition-colors flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gray-700 dark:text-gray-300 group-hover:text-gray-500 dark:group-hover:text-gray-400 transition-colors flex-shrink-0" />
             </Link>
           ))}
         </div>
@@ -6253,15 +5919,12 @@ export default function ToolClient({
     return <PageCanvasInterface tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'number-pages')  return <NumberPagesInterface tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'watermark-pdf') return <WatermarkInterface   tool={tool} category={category} relatedTools={relatedTools} />
-  if (tool.id === 'edit-pdf')      return <PDFEditor            tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'strip-exif')     return <StripExifInterface     tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'strip-metadata') return <StripMetadataInterface tool={tool} category={category} relatedTools={relatedTools} />
   // Newly implemented tools
-  if (tool.id === 'pdf-reader')      return <PdfReaderInterface      tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'sign-pdf')        return <SignPdfInterface        tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'pdf-form-filler') return <PdfFormFillerInterface  tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'redact-pdf')      return <RedactPdfInterface      tool={tool} category={category} relatedTools={relatedTools} />
-  if (tool.id === 'pdf-annotator')   return <PDFEditor               tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'pdf-converter')   return <PdfConverterHub         tool={tool} category={category} relatedTools={relatedTools} />
   return <FileToolInterface tool={tool} category={category} relatedTools={relatedTools} />
 }

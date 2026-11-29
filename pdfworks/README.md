@@ -10,7 +10,7 @@ PDFworks is a fully free, privacy-first web application that lets anyone compres
 
 Most online file tools make you create an account, accept aggressive tracking cookies, and eventually hit a paywall before you can do anything useful. PDFworks was built as the antidote to that.
 
-It is a suite of 40 tools covering PDFs, images, and documents. Every single tool is free. No feature is hidden behind a premium tier. No email is required. Files never leave your device. Many operations run entirely in your browser using WebAssembly, meaning your files never even leave your device.
+It is a suite of 36 tools covering PDFs, images, and documents. Every single tool is free. No feature is hidden behind a premium tier. No email is required. Files never leave your device. Many operations run entirely in your browser using WebAssembly, meaning your files never even leave your device.
 
 We keep the lights on with small, clearly labeled, non-intrusive advertising. That is the entire business model.
 
@@ -33,8 +33,8 @@ We keep the lights on with small, clearly labeled, non-intrusive advertising. Th
 
 ## Tools Available
 
-### PDF Tools — 22 tools
-Compress, merge, split, rotate, delete pages, extract pages, watermark, protect, unlock, flatten, OCR, annotate, fill forms, read, crop, redact, sign, organize, and number pages.
+### PDF Tools — 18 tools
+Compress, merge, split, rotate, delete pages, extract pages, watermark, protect, unlock, flatten, OCR, fill forms, redact, sign, organize, and number pages.
 
 ### Convert — 10 tools
 PDF to Word, Word to PDF, PDF to PowerPoint, PowerPoint to PDF, PDF to Excel, Excel to PDF, PDF to JPG, JPG to PDF, HTML to PDF, Markdown to PDF.
@@ -48,7 +48,7 @@ Convert & Compress, HEIC to JPG, Resize Image, Strip EXIF Data, JPG to PNG, PNG 
 ### Document Tools — 3 tools
 OCR: Image to Text, CSV to JSON, Markdown Editor.
 
-> **Total: 40 tools**, all running in your browser.
+> **Total: 36 tools**, all running in your browser.
 
 ---
 

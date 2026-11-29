@@ -21,7 +21,10 @@ const nextConfig = {
       { source: '/tools/pdf-to-images',      destination: '/tools/pdf-to-jpg',        permanent: false },
       { source: '/tools/strip-pdf-metadata', destination: '/tools/strip-metadata',    permanent: false },
       { source: '/tools/pdf-scanner',    destination: '/tools/pdf-ocr',          permanent: false },
-      { source: '/tools/crop-pdf',       destination: '/tools/edit-pdf',         permanent: false },
+      { source: '/tools/crop-pdf',       destination: '/tools',                  permanent: false },
+      { source: '/tools/edit-pdf',       destination: '/tools',                  permanent: false },
+      { source: '/tools/pdf-annotator',  destination: '/tools',                  permanent: false },
+      { source: '/tools/pdf-reader',     destination: '/tools',                  permanent: false },
       { source: '/tools/image-cropper',  destination: '/tools/image-convert',    permanent: false },
       { source: '/tools/text-to-pdf',    destination: '/tools/markdown-to-pdf',  permanent: false },
     ]

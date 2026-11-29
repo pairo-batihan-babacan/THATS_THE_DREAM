@@ -208,25 +208,6 @@ const data: Record<string, ToolSeo> = {
     howToAction: 'Drag page thumbnails to reorder, use rotate/delete controls on each card, then click Save',
   },
 
-  'edit-pdf': {
-    metaDescription:
-      'Add text, shapes, images, and annotations to any PDF in your browser. Free online PDF editor — no plugins, no account, no cost. Works on any device.',
-    keywords: [
-      'edit pdf online', 'pdf editor free', 'add text to pdf', 'annotate pdf online',
-      'online pdf editor no signup', 'edit pdf in browser', 'pdf text editor free',
-    ],
-    faqs: [
-      {
-        question: 'Can I edit the existing text in a PDF?',
-        answer: 'For text-based PDFs, you can add new text boxes over existing text. True in-line text editing of original PDF content requires word-processor-level processing not available in a browser tool.',
-      },
-      {
-        question: 'What can I add to a PDF with this editor?',
-        answer: 'You can add text boxes, freehand drawings, arrows, rectangles, and image stamps. For highlighting and sticky notes, see the PDF Annotator tool.',
-      },
-    ],
-    howToAction: 'Select a tool (text, shape, image) and click on the page to add your content',
-  },
 
   'redact-pdf': {
     metaDescription:
@@ -413,45 +394,7 @@ const data: Record<string, ToolSeo> = {
     howToAction: 'Draw or type your signature, then click on the page to place it',
   },
 
-  'pdf-reader': {
-    metaDescription:
-      'View, navigate, and print PDF files online — no software needed. Fast browser-based PDF reader with zoom, search, and full-page view. Free, no account required.',
-    keywords: [
-      'read pdf online', 'pdf viewer online free', 'open pdf online', 'view pdf browser',
-      'online pdf reader', 'pdf viewer no download', 'pdf reader free online',
-    ],
-    faqs: [
-      {
-        question: 'Can I view PDFs without installing Adobe Acrobat?',
-        answer: 'Yes. PDFworks Reader displays PDFs directly in your browser with no plugins, downloads, or Adobe software required.',
-      },
-      {
-        question: 'Can I search for text inside the PDF?',
-        answer: 'Yes. Use Ctrl+F (or Cmd+F on Mac) to search for any text within the document.',
-      },
-    ],
-    howToAction: 'Upload your PDF to view it — navigate with the page controls',
-  },
 
-  'pdf-annotator': {
-    metaDescription:
-      'Highlight text, add sticky notes, freehand drawings, and comments on PDFs in your browser. Save annotated PDFs instantly. Free PDF annotator, no signup required.',
-    keywords: [
-      'annotate pdf online', 'pdf annotator free', 'highlight pdf online',
-      'add notes to pdf', 'comment on pdf', 'mark up pdf online', 'pdf highlighter free',
-    ],
-    faqs: [
-      {
-        question: 'What annotation tools are available?',
-        answer: 'You can highlight text, add sticky notes, draw freehand, insert text boxes, strikethrough text, and underline text.',
-      },
-      {
-        question: 'Can I share annotated PDFs with others?',
-        answer: 'Yes. Download the annotated PDF and share it — all annotations are baked into the file and visible in any PDF viewer.',
-      },
-    ],
-    howToAction: 'Select an annotation tool from the toolbar and click on the page to annotate',
-  },
 
   'pdf-form-filler': {
     metaDescription:

@@ -1,6 +1,6 @@
 # PDFworks
 
-Free, privacy-first file tools. 40 tools for PDFs, images and documents — **every one runs
+Free, privacy-first file tools. 36 tools for PDFs, images and documents — **every one runs
 entirely in the visitor's browser** (JavaScript + WebAssembly). No uploads, no accounts, no backend.
 
 The app lives in [`pdfworks/`](pdfworks) (Next.js 14).

@@ -32,7 +32,7 @@ const QUICK_TOOLS: { label: string; href: string; Icon: LucideIcon }[] = [
   { label: 'Merge',    href: '/tools/merge-pdf',    Icon: FilePlus    },
   { label: 'Convert',  href: '/tools/pdf-converter', Icon: FileOutput  },
   { label: 'Split',    href: '/tools/split-pdf',    Icon: Scissors    },
-  { label: 'Edit',     href: '/tools/edit-pdf',     Icon: PenLine     },
+  { label: 'Sign',     href: '/tools/sign-pdf',     Icon: PenLine     },
 ]
 
 const FACTS: [string, string][] = [
