@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { OgLogo } from '@/components/OgLogo'
 
 export const dynamic = 'force-dynamic'
 export const size = { width: 1200, height: 630 }
@@ -15,32 +16,16 @@ export default function OgImage() {
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'center',
-          backgroundColor: '#030712',
+          backgroundColor: '#0C1A12',
           padding: '80px',
         }}
       >
-        {/* Red accent bar */}
-        <div
-          style={{
-            width: '80px',
-            height: '6px',
-            backgroundColor: '#2F7A52',
-            borderRadius: '3px',
-            marginBottom: '40px',
-          }}
-        />
-
-        {/* Site name */}
-        <div
-          style={{
-            fontSize: '40px',
-            fontWeight: 700,
-            color: '#2F7A52',
-            letterSpacing: '-0.5px',
-            marginBottom: '24px',
-          }}
-        >
-          PDFworks.io
+        {/* Logo + site name */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '24px', marginBottom: '40px' }}>
+          <OgLogo size={88} />
+          <div style={{ fontSize: '44px', fontWeight: 700, color: '#CFE8D5', letterSpacing: '-0.5px' }}>
+            PDFworks
+          </div>
         </div>
 
         {/* Tagline */}
@@ -62,7 +47,7 @@ export default function OgImage() {
         <div
           style={{
             fontSize: '28px',
-            color: '#94a3b8',
+            color: '#B7CDBE',
             fontWeight: 400,
           }}
         >

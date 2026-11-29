@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { OgLogo } from '@/components/OgLogo'
 import { getToolById } from '@/lib/tools-registry'
 
 export const size = { width: 1200, height: 630 }
@@ -8,16 +9,6 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
   const tool = getToolById(params.tool)
   const name = tool?.name ?? 'PDF Tool'
   const description = tool?.description ?? 'Free online file tool'
-
-  // Map category to an accent color
-  const accentColors: Record<string, string> = {
-    pdf:      '#2F7A52',
-    convert:  '#2F7A52',
-    ai:       '#2F7A52',
-    image:    '#2F7A52',
-    document: '#2F7A52',
-  }
-  const accent = accentColors[tool?.category ?? 'pdf'] ?? '#2F7A52'
 
   return new ImageResponse(
     (
@@ -29,31 +20,16 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'center',
-          backgroundColor: '#030712',
+          backgroundColor: '#0C1A12',
           padding: '80px',
         }}
       >
-        {/* Accent bar */}
-        <div
-          style={{
-            width: '80px',
-            height: '6px',
-            backgroundColor: accent,
-            borderRadius: '3px',
-            marginBottom: '40px',
-          }}
-        />
-
-        {/* Site name */}
-        <div
-          style={{
-            fontSize: '32px',
-            fontWeight: 700,
-            color: accent,
-            marginBottom: '24px',
-          }}
-        >
-          PDFworks.io
+        {/* Logo + site name */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '24px', marginBottom: '40px' }}>
+          <OgLogo size={88} />
+          <div style={{ fontSize: '44px', fontWeight: 700, color: '#CFE8D5', letterSpacing: '-0.5px' }}>
+            PDFworks
+          </div>
         </div>
 
         {/* Tool name */}
@@ -75,7 +51,7 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
         <div
           style={{
             fontSize: '28px',
-            color: '#94a3b8',
+            color: '#B7CDBE',
             fontWeight: 400,
             maxWidth: '850px',
             lineHeight: 1.4,
@@ -91,12 +67,12 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
             <div
               key={label}
               style={{
-                backgroundColor: '#1e293b',
-                color: '#94a3b8',
+                backgroundColor: '#173A29',
+                color: '#B7CDBE',
                 fontSize: '22px',
                 padding: '10px 20px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
+                border: '1px solid #2D4A39',
               }}
             >
               {label}

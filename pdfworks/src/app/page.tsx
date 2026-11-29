@@ -127,7 +127,7 @@ function HeroSection() {
           transition={{ duration: 0.6, delay: 0.16, ease: 'easeOut' as const }}
           className="text-xl lg:text-2xl leading-9 lg:leading-10 text-gray-700 dark:text-gray-300 max-w-2xl mx-auto mb-16 lg:mb-20"
         >
-          Compress, merge, split and edit without uploading anything. Your files stay in this tab,
+          Compress, merge, split and sign without uploading anything. Your files stay in this tab,
           and nobody else gets to see them.
         </motion.p>
 
