@@ -19,6 +19,7 @@ type ProgressFn = (pct: number, msg: string) => void
 import { getToolSeo } from '@/lib/seo-data'
 
 import SignPdfTool from './SignPdfTool'
+import { OutputNameField, resolveOutputName } from './outputName'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -125,6 +126,7 @@ interface BatchItem {
   progress: number
   blob?: Blob
   ext?: string
+  customName?: string
   errorMsg?: string
 }
 
@@ -794,15 +796,16 @@ function MarkdownEditorTool({
     setTimeout(() => setCopied(false), 2000)
   }, [content])
 
+  const [customName, setCustomName] = useState('')
   const downloadMd = useCallback(() => {
     const blob = new Blob([content], { type: 'text/markdown' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'document.md'
+    a.download = resolveOutputName(customName, 'document.md')
     a.click()
     URL.revokeObjectURL(url)
-  }, [content])
+  }, [content, customName])
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -905,6 +908,7 @@ function MarkdownEditorTool({
               <Download className="w-3.5 h-3.5" />
               Download .md
             </button>
+            <OutputNameField compact defaultName="document.md" value={customName} onChange={setCustomName} />
             <button
               onClick={() => setContent('')}
               className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-gray-700 hover:text-gray-400 text-xs font-semibold transition-colors"
@@ -975,7 +979,7 @@ function BatchModePanel({
     const url = URL.createObjectURL(item.blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = item.file.name.replace(/\.[^.]+$/, '') + '_processed.' + item.ext
+    a.download = resolveOutputName(item.customName || '', item.file.name.replace(/\.[^.]+$/, '') + '_processed.' + item.ext)
     a.click()
     URL.revokeObjectURL(url)
   }, [])
@@ -1092,6 +1096,15 @@ function BatchModePanel({
                       </p>
                     ) : (
                       <p className="text-xs text-gray-600 dark:text-gray-500 mt-0.5">{formatBytes(item.file.size)}</p>
+                    )}
+                    {item.status === 'done' && item.ext && (
+                      <OutputNameField
+                        compact
+                        className="mt-1"
+                        defaultName={item.file.name.replace(/\.[^.]+$/, '') + '_processed.' + item.ext}
+                        value={item.customName || ''}
+                        onChange={(v) => setItems(prev => prev.map(i => (i.id === item.id ? { ...i, customName: v } : i)))}
+                      />
                     )}
                   </div>
                   {item.status === 'done' && (
@@ -1410,10 +1423,12 @@ function FileToolInterface({
   }, [outputUrl, imgPreviewUrl])
 
   const resolvedExt = outputExt || getOutputExtension(tool)
-  const outputName =
+  const defaultOutputName =
     files[0]
       ? files[0].name.replace(/\.[^.]+$/, '') + '_processed.' + resolvedExt
       : 'output.' + resolvedExt
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   const howToSteps = getHowToSteps(tool)
 
@@ -1755,6 +1770,7 @@ function FileToolInterface({
                   </div>
                 )}
 
+                <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   {ocrText !== null ? (
                     <>
@@ -2014,7 +2030,9 @@ function MergePdfInterface({
   }
 
   const totalPages = pageCounts.reduce((s, c) => s + c, 0)
-  const outputName = 'merged.pdf'
+  const defaultOutputName = 'merged.pdf'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -2289,6 +2307,7 @@ function MergePdfInterface({
                   <span className="text-green-500 font-medium">{formatBytes(outputBlob.size)}</span>
                 </p>
               )}
+              <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-2">
                 <a
                   href={outputUrl || '#'}
@@ -2491,15 +2510,17 @@ function OrganizePdfInterface({
     }
   }, [file, pages])
 
+  const defaultOutputName = file ? file.name.replace(/\.pdf$/i, '_organized.pdf') : 'organized.pdf'
+  const [customName, setCustomName] = useState('')
   const download = useCallback(() => {
     if (!outputBlob || !file) return
     const url = URL.createObjectURL(outputBlob)
     const a = document.createElement('a')
     a.href = url
-    a.download = file.name.replace(/\.pdf$/i, '_organized.pdf')
+    a.download = resolveOutputName(customName, defaultOutputName)
     a.click()
     URL.revokeObjectURL(url)
-  }, [outputBlob, file])
+  }, [outputBlob, file, customName, defaultOutputName])
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -2724,6 +2745,7 @@ function OrganizePdfInterface({
               <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                 {pages.length} page{pages.length !== 1 ? 's' : ''} · {formatBytes(outputBlob.size)}
               </p>
+              <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
               <div className="flex items-center justify-center gap-3 mt-6">
                 <button
                   onClick={download}
@@ -3032,7 +3054,9 @@ function PageCanvasInterface({
   }, [file, pages, mode])
 
   const suffix = mode === 'rotate' ? '_rotated' : mode === 'delete' ? '_cleaned' : '_extracted'
-  const outputName = file ? `${file.name.replace(/\.pdf$/i, '')}${suffix}.pdf` : 'output.pdf'
+  const defaultOutputName = file ? `${file.name.replace(/\.pdf$/i, '')}${suffix}.pdf` : 'output.pdf'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -3408,6 +3432,7 @@ function PageCanvasInterface({
               </motion.div>
               <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">Done!</h2>
               <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">{formatBytes(outputBlob.size)}</p>
+              <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href={outputUrl} download={outputName}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all"
@@ -3570,7 +3595,9 @@ function NumberPagesInterface({
     format === 'n-of-total'      ? `1/${pageCount || '?'}` :
     format === 'page-n-of-total' ? `Page 1 of ${pageCount || '?'}` : '1'
 
-  const outputName = file ? `${file.name.replace(/\.pdf$/i, '')}_numbered.pdf` : 'numbered.pdf'
+  const defaultOutputName = file ? `${file.name.replace(/\.pdf$/i, '')}_numbered.pdf` : 'numbered.pdf'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   const posLabel = (pos: string) =>
     (pos.startsWith('T') ? 'Top' : pos.startsWith('M') ? 'Middle' : 'Bottom') + ' ' +
@@ -3757,6 +3784,7 @@ function NumberPagesInterface({
                 </svg>
               </motion.div>
               <h2 className="text-gray-900 dark:text-white font-black text-xl mb-6">Done!</h2>
+              <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href={outputUrl} download={outputName}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all"
@@ -4045,7 +4073,9 @@ function WatermarkInterface({
     }
   }, [file, wmText, wmXPct, wmYPct, wmRotation, wmOpacity, wmColor, wmFontSizePct])
 
-  const outputName = file ? `${file.name.replace(/\.pdf$/i, '')}_watermarked.pdf` : 'watermarked.pdf'
+  const defaultOutputName = file ? `${file.name.replace(/\.pdf$/i, '')}_watermarked.pdf` : 'watermarked.pdf'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -4261,6 +4291,7 @@ function WatermarkInterface({
                 </svg>
               </motion.div>
               <h2 className="text-gray-900 dark:text-white font-black text-xl mb-6">Done!</h2>
+              <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href={outputUrl} download={outputName}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all"
@@ -4410,7 +4441,9 @@ function StripMetadataInterface({
 
   const totalFields    = sections.reduce((n, s) => n + s.fields.length, 0)
   const sensitiveCount = sections.reduce((n, s) => n + s.fields.filter(f => f.sensitive).length, 0)
-  const outputName     = file ? file.name.replace(/\.pdf$/i, '_clean.pdf') : 'clean.pdf'
+  const defaultOutputName = file ? file.name.replace(/\.pdf$/i, '_clean.pdf') : 'clean.pdf'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -4610,6 +4643,7 @@ function StripMetadataInterface({
                   <span className="text-gray-700">→</span>
                   <span className="text-gray-600 dark:text-gray-400">{formatBytes(outputBlob.size)}</span>
                 </p>
+                <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a href={outputUrl} download={outputName}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-[0.98]"
@@ -4849,7 +4883,9 @@ function StripExifInterface({
   const hasGps       = sections.some(s => s.id === 'location')
   const totalFields  = sections.reduce((n, s) => n + s.fields.length, 0)
   const sensitiveCount = sections.reduce((n, s) => n + s.fields.filter(f => f.sensitive).length, 0)
-  const outputName   = file ? file.name.replace(/(\.[^.]+)$/, '_clean$1') : 'clean_image.jpg'
+  const defaultOutputName = file ? file.name.replace(/(\.[^.]+)$/, '_clean$1') : 'clean_image.jpg'
+  const [customName, setCustomName] = useState('')
+  const outputName = resolveOutputName(customName, defaultOutputName)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -5057,6 +5093,7 @@ function StripExifInterface({
                   <span className="text-gray-700">→</span>
                   <span className="text-gray-600 dark:text-gray-400">{formatBytes(outputBlob.size)}</span>
                 </p>
+                <OutputNameField defaultName={defaultOutputName} value={customName} onChange={setCustomName} />
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a href={outputUrl} download={outputName}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm transition-all hover:opacity-90 active:scale-[0.98]"
@@ -5132,6 +5169,8 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
   const [done, setDone]               = useState(false)
   const [outputUrl, setOutputUrl]     = useState('')
   const [outputName, setOutputName]   = useState('')
+  const [customName, setCustomName] = useState('')
+  const finalName = resolveOutputName(customName, outputName)
   const [noFields, setNoFields]       = useState(false)
 
   const formPanelRef = useRef<HTMLDivElement>(null)
@@ -5368,8 +5407,9 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Form Filled!</h2>
             <p className="text-gray-600 dark:text-gray-500 mb-8">Your completed PDF is ready to download.</p>
+            <OutputNameField defaultName={outputName} value={customName} onChange={setCustomName} />
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={outputUrl} download={outputName}
+              <a href={outputUrl} download={finalName}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
                 <Download className="w-4 h-4" /> Download Filled PDF
               </a>
@@ -5565,6 +5605,8 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
   const [done, setDone]               = useState(false)
   const [outputUrl, setOutputUrl]     = useState('')
   const [outputName, setOutputName]   = useState('')
+  const [customName, setCustomName] = useState('')
+  const finalName = resolveOutputName(customName, outputName)
 
   const onDrop = useCallback(async (files: File[]) => {
     if (!files[0]) return
@@ -5756,8 +5798,9 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Redacted!</h2>
             <p className="text-gray-600 dark:text-gray-500 mb-8">Sensitive areas have been permanently removed from the document.</p>
+            <OutputNameField defaultName={outputName} value={customName} onChange={setCustomName} />
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={outputUrl} download={outputName}
+              <a href={outputUrl} download={finalName}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
                 <Download className="w-4 h-4" /> Download Redacted PDF
               </a>

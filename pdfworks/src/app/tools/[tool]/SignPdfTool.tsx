@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { OutputNameField, resolveOutputName } from './outputName'
 import { useDropzone } from 'react-dropzone'
 import {
   Upload, Loader2, CheckCircle, Download, Pen, Plus, Copy, Trash2, ArrowLeft,
@@ -52,6 +53,8 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
   const [done, setDone] = useState(false)
   const [outputUrl, setOutputUrl] = useState('')
   const [outputName, setOutputName] = useState('')
+  const [customName, setCustomName] = useState('')
+  const finalName = resolveOutputName(customName, outputName)
 
   const pageRefs = useRef<(HTMLDivElement | null)[]>([])
   const sigRefs = useRef<Record<string, HTMLDivElement | null>>({})
@@ -419,8 +422,9 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
             <CheckCircle className="w-14 h-14 text-leaf dark:text-green-300 mx-auto mb-5" />
             <h2 className="font-display font-light text-4xl text-gray-900 dark:text-gray-50 mb-3">Signed</h2>
             <p className="text-gray-700 dark:text-gray-400 mb-8">Your signature has been applied. Spotted a mistake? You can go back and adjust it.</p>
+            <OutputNameField defaultName={outputName} value={customName} onChange={setCustomName} />
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={outputUrl} download={outputName} className={btnPrimary}>
+              <a href={outputUrl} download={finalName} className={btnPrimary}>
                 <Download className="w-4 h-4" /> Download signed PDF
               </a>
               <button onClick={() => setDone(false)} className={`${btnGhost} h-12 px-6`}>
