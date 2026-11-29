@@ -19,7 +19,7 @@ export const categories: ToolCategory[] = [
     id: 'pdf',
     name: 'PDF Tools',
     description:
-      'Compress, merge, split, rotate, edit, sign, secure, and transform your PDF files — no upload limits, no watermarks.',
+      'Compress, merge, split, rotate, sign, secure, and transform your PDF files — no upload limits, no watermarks.',
     color: '#256243',
     icon: 'FileText',
     href: '/tools?cat=pdf',
@@ -52,7 +52,7 @@ export const categories: ToolCategory[] = [
     id: 'document',
     name: 'Document Tools',
     description:
-      'OCR scanned images, edit Markdown, convert CSV to JSON, and more — handy utilities for everyday document work.',
+      'OCR scanned images, write Markdown, convert CSV to JSON, and more — handy utilities for everyday document work.',
     color: '#256243',
     icon: 'FileEdit',
     href: '/tools?cat=document',

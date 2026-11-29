@@ -1,48 +1,12 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, X, SlidersHorizontal } from 'lucide-react'
 import { categories, totalToolCount } from '@/lib/tool-categories'
 import { tools } from '@/lib/tools-registry'
 import { ToolIcon } from '@/components/ToolIcon'
-
-// ─── Tool card ───────────────────────────────────────────────────────────────
-
-function ToolCard({ tool }: { tool: (typeof tools)[number] }) {
-  return (
-    <Link
-      href={tool.comingSoon ? '#' : tool.route}
-      className={`block h-full group ${tool.comingSoon ? 'cursor-default' : 'cursor-pointer'}`}
-      onClick={tool.comingSoon ? (e) => e.preventDefault() : undefined}
-    >
-      <div
-        className={`h-full rounded-[28px] p-7 flex flex-col justify-between gap-10 min-h-[216px] transition-colors duration-200 ${
-          tool.comingSoon
-            ? 'bg-sage/60 dark:bg-gray-900/60 opacity-60'
-            : 'bg-sage dark:bg-gray-900 group-hover:bg-mint dark:group-hover:bg-gray-800'
-        }`}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="w-12 h-12 rounded-full bg-mint dark:bg-gray-800 text-forest dark:text-mint group-hover:bg-forest group-hover:text-gray-50 dark:group-hover:bg-mint dark:group-hover:text-gray-950 flex items-center justify-center flex-shrink-0 transition-colors">
-            <ToolIcon name={tool.icon} className="w-5 h-5" />
-          </div>
-          {tool.comingSoon && (
-            <span className="flex-shrink-0 text-xs font-semibold px-3 py-1 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-              Soon
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <h3 className="font-display text-2xl leading-tight text-gray-900 dark:text-gray-50">{tool.name}</h3>
-          <p className="text-sm leading-6 text-gray-700 dark:text-gray-400 line-clamp-2 min-h-[3rem]">{tool.description}</p>
-        </div>
-      </div>
-    </Link>
-  )
-}
+import { ToolCard, TOOL_GRID, TOOLS_CONTAINER } from './_components/ToolCard'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -75,7 +39,7 @@ export default function AllToolsPage() {
   return (
     <div className="min-h-screen bg-paper dark:bg-gray-950">
       {/* ── Page header ──────────────────────────────────────────────────── */}
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-20 pt-16 lg:pt-24 pb-12 lg:pb-16">
+      <div className={`${TOOLS_CONTAINER} pt-16 lg:pt-24 pb-12 lg:pb-16`}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -94,7 +58,7 @@ export default function AllToolsPage() {
         </motion.div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-20 pb-24 lg:pb-40">
+      <div className={`${TOOLS_CONTAINER} pb-24 lg:pb-40`}>
 
         {/* ── Search bar ─────────────────────────────────────────────────── */}
         <motion.div
@@ -219,7 +183,7 @@ export default function AllToolsPage() {
         {/* ── Tools grid ─────────────────────────────────────────────────── */}
         <motion.div
           layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          className={TOOL_GRID}
         >
           <AnimatePresence mode="popLayout">
             {filteredTools.map((tool) => (

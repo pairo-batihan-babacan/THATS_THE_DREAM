@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sun, Moon, Menu, X, ChevronDown, ArrowRight, LayoutGrid } from 'lucide-react'
@@ -191,6 +192,9 @@ function MegaCategoryColumn({
 // ─── Main Navbar ──────────────────────────────────────────────────────────────
 
 export default function Navbar() {
+  const pathname = usePathname()
+  // Tool listings use a wider grid, so the bar lines up with it there
+  const wideBar = ['/tools', '/tools/pdf', '/tools/image', '/tools/document', '/tools/convert'].includes(pathname)
   const [openDropdown, setOpenDropdown]         = useState<string | null>(null)
   const [allToolsOpen, setAllToolsOpen]         = useState(false)
   const [mobileOpen, setMobileOpen]             = useState(false)
@@ -249,7 +253,7 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 nav-glass">
       {/* ── Main bar ─────────────────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={`${wideBar ? 'max-w-[1600px] lg:px-12' : 'max-w-7xl lg:px-8'} mx-auto px-4 sm:px-6`}>
         <div className="flex items-center justify-between h-16 gap-4">
 
           {/* Logo */}
