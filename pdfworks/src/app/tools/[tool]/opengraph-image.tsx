@@ -11,13 +11,13 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
 
   // Map category to an accent color
   const accentColors: Record<string, string> = {
-    pdf:      '#e74c3c',
-    convert:  '#3498db',
-    ai:       '#9b59b6',
-    image:    '#2ecc71',
-    document: '#f39c12',
+    pdf:      '#2F7A52',
+    convert:  '#2F7A52',
+    ai:       '#2F7A52',
+    image:    '#2F7A52',
+    document: '#2F7A52',
   }
-  const accent = accentColors[tool?.category ?? 'pdf'] ?? '#e74c3c'
+  const accent = accentColors[tool?.category ?? 'pdf'] ?? '#2F7A52'
 
   return new ImageResponse(
     (

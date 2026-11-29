@@ -39,53 +39,53 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="bg-paper dark:bg-gray-950">
       {/* Hero */}
-      <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+      <div className="">
+        <div className="max-w-3xl mx-auto px-6 lg:px-8 pt-16 sm:pt-24 lg:pt-32 pb-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="w-14 h-14 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 flex items-center justify-center mx-auto mb-5">
-              <ShieldCheck className="w-7 h-7 text-green-500" />
+            <div className="w-14 h-14 rounded-full bg-mint dark:bg-gray-800 flex items-center justify-center mb-8">
+              <ShieldCheck className="w-7 h-7 text-forest dark:text-mint" />
             </div>
-            <h1 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight mb-3">
+            <h1 className="font-display font-light text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-[-0.03em] text-gray-900 dark:text-gray-50 mb-6">
               Privacy Policy
             </h1>
-            <p className="text-gray-500 dark:text-gray-400 text-lg max-w-xl mx-auto">
+            <p className="text-xl leading-9 text-gray-700 dark:text-gray-400 max-w-xl">
               Your files are yours. We process them, never store or share them.
             </p>
-            <p className="text-xs text-gray-400 mt-4">Last updated: March 2026</p>
+            <p className="text-sm text-gray-600 dark:text-gray-500 mt-6">Last updated: March 2026</p>
           </motion.div>
         </div>
       </div>
 
       {/* Sections */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-6">
+      <div className="max-w-3xl mx-auto px-6 lg:px-8 pb-24 lg:pb-32 pt-8 space-y-6">
         {sections.map((s, i) => (
           <motion.div
             key={s.title}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: i * 0.06 }}
-            className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6"
+            className="bg-sage dark:bg-gray-900 rounded-[24px] p-8"
           >
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center flex-shrink-0">
-                <s.icon className="w-4.5 h-4.5 text-green-500" />
+              <div className="w-10 h-10 rounded-full bg-mint dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                <s.icon className="w-5 h-5 text-forest dark:text-mint" />
               </div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">{s.title}</h2>
+              <h2 className="font-display text-2xl text-gray-900 dark:text-gray-50">{s.title}</h2>
             </div>
-            <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{s.body}</p>
+            <p className="text-gray-700 dark:text-gray-400 text-base leading-7">{s.body}</p>
           </motion.div>
         ))}
 
         <div className="text-center pt-4">
           <Link
             href="/"
-            className="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            className="text-base text-leaf dark:text-green-300 hover:underline transition-colors"
           >
             ← Back to tools
           </Link>

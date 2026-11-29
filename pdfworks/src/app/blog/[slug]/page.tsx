@@ -61,7 +61,7 @@ export default function BlogPostPage({ params }: Params) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div className="max-w-3xl mx-auto px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -69,7 +69,7 @@ export default function BlogPostPage({ params }: Params) {
 
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-sm text-gray-500 dark:text-gray-500"
+        className="flex flex-wrap items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400"
       >
         <Link href="/" className="hover:text-purple-600 dark:hover:text-purple-400">
           Home
@@ -82,27 +82,27 @@ export default function BlogPostPage({ params }: Params) {
         <span className="text-gray-700 dark:text-gray-300">{post.title}</span>
       </nav>
 
-      <article className="mt-6">
+      <article className="mt-8">
         <header>
-          <h1 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">
+          <h1 className="font-display font-light text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-[-0.02em] text-gray-900 dark:text-gray-50">
             {post.title}
           </h1>
-          <div className="mt-3 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-500">
+          <div className="mt-6 flex items-center gap-2 text-base text-gray-600 dark:text-gray-400">
             <time dateTime={post.date}>{formatDate(post.date)}</time>
             <span aria-hidden="true">·</span>
             <span>{post.readingTime}</span>
           </div>
         </header>
 
-        <hr className="my-7 border-gray-200 dark:border-gray-800" />
+        <hr className="my-12 border-gray-300 dark:border-gray-700" />
 
         <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
       </article>
 
-      <div className="mt-12 border-t border-gray-200 dark:border-gray-800 pt-6">
+      <div className="mt-24 border-t border-gray-300 dark:border-gray-700 pt-8">
         <Link
           href="/blog"
-          className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline"
+          className="text-base font-semibold text-leaf dark:text-green-300 hover:underline"
         >
           ← All articles
         </Link>

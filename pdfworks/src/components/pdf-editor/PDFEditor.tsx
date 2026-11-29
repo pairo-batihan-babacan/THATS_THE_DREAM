@@ -822,16 +822,16 @@ export default function PDFEditor({ tool }:Props) {
   /* ── DROP / LOADING SCREEN ── */
   if(!state.originalBytes||loading||pages.length===0||state.pageOrder.length===0) return (
     <div className="min-h-[70vh] flex items-center justify-center p-8">
-      <div {...getRootProps()} className={`w-full max-w-2xl border-2 border-dashed rounded-2xl p-16 text-center cursor-pointer transition-all ${isDragActive?'border-blue-500 bg-blue-500/10':'border-gray-600 hover:border-gray-400 bg-gray-900/50 hover:bg-gray-900'}`}>
+      <div {...getRootProps()} className={`w-full max-w-2xl border-2 border-dashed rounded-2xl p-16 text-center cursor-pointer transition-all ${isDragActive?'border-blue-500 bg-blue-500/10':'border-gray-400 dark:border-gray-600 hover:border-forest dark:hover:border-gray-400 bg-sage dark:bg-gray-900/50 hover:bg-mint dark:hover:bg-gray-900'}`}>
         <input {...getInputProps()}/>
         {loading
-          ? <div className="flex flex-col items-center gap-4"><div className="w-12 h-12 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"/><p className="text-gray-300 font-medium">Loading PDF…</p></div>
+          ? <div className="flex flex-col items-center gap-4"><div className="w-12 h-12 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"/><p className="text-gray-700 dark:text-gray-300 font-medium">Loading PDF…</p></div>
           : <div className="flex flex-col items-center gap-4">
               <div className="w-20 h-20 rounded-2xl bg-blue-500/10 flex items-center justify-center"><FileText className="w-10 h-10 text-blue-400"/></div>
-              <div><p className="text-xl font-bold text-white mb-2">Open a PDF to edit</p><p className="text-gray-400 text-sm">Drag & drop or click to browse</p></div>
+              <div><p className="font-display text-3xl text-gray-900 dark:text-white mb-2">Open a PDF to edit</p><p className="text-gray-700 dark:text-gray-400 text-sm">Drag & drop or click to browse</p></div>
               <div className="flex flex-wrap justify-center gap-2 mt-2">
                 {['Add Text','Draw','Highlight','Redact','Shapes','Signature','Crop','Multi-select','Watermark','Page Numbers','Reorder'].map(f=>(
-                  <span key={f} className="text-xs bg-gray-800 text-gray-400 px-3 py-1 rounded-full">{f}</span>
+                  <span key={f} className="text-xs bg-mint text-forest dark:bg-gray-800 dark:text-gray-400 px-3 py-1 rounded-full">{f}</span>
                 ))}
               </div>
             </div>
@@ -919,7 +919,7 @@ export default function PDFEditor({ tool }:Props) {
         </div>
 
         {/* CENTER — all pages stacked, smooth scroll */}
-        <div ref={scrollContainerRef} className="flex-1 overflow-auto bg-[#1a1a2e] py-10 px-4">
+        <div ref={scrollContainerRef} className="flex-1 overflow-auto bg-[#0C1A12] py-10 px-4">
           <div className="flex flex-col items-center gap-10">
             {state.pageOrder.map((origIdx,dispIdx)=>{
               const pi=pages[origIdx]

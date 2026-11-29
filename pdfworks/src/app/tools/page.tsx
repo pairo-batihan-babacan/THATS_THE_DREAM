@@ -8,15 +8,6 @@ import { categories, totalToolCount } from '@/lib/tool-categories'
 import { tools } from '@/lib/tools-registry'
 import { ToolIcon } from '@/components/ToolIcon'
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function hexToRgb(hex: string) {
-  const r = parseInt(hex.slice(1, 3), 16)
-  const g = parseInt(hex.slice(3, 5), 16)
-  const b = parseInt(hex.slice(5, 7), 16)
-  return `${r}, ${g}, ${b}`
-}
-
 // ─── Tool card ───────────────────────────────────────────────────────────────
 
 function ToolCard({ tool }: { tool: (typeof tools)[number] }) {
@@ -27,45 +18,26 @@ function ToolCard({ tool }: { tool: (typeof tools)[number] }) {
       onClick={tool.comingSoon ? (e) => e.preventDefault() : undefined}
     >
       <div
-        className={`relative h-full bg-white dark:bg-gray-900 border rounded-2xl p-5 flex flex-col gap-3 transition-all duration-200 overflow-hidden shadow-sm dark:shadow-none ${
+        className={`h-full rounded-[28px] p-7 flex flex-col justify-between gap-10 min-h-[216px] transition-colors duration-200 ${
           tool.comingSoon
-            ? 'border-gray-200/60 dark:border-gray-800/50 opacity-60'
-            : 'border-gray-200 dark:border-gray-800 group-hover:border-gray-400 dark:group-hover:border-gray-600 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-gray-200/60 dark:group-hover:shadow-black/40'
+            ? 'bg-sage/60 dark:bg-gray-900/60 opacity-60'
+            : 'bg-sage dark:bg-gray-900 group-hover:bg-mint dark:group-hover:bg-gray-800'
         }`}
       >
-        {/* Hover glow */}
-        {!tool.comingSoon && (
-          <div
-            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-2xl"
-            style={{
-              background: `radial-gradient(ellipse at 50% 0%, rgba(${hexToRgb(tool.color)}, 0.07) 0%, transparent 70%)`,
-            }}
-          />
-        )}
-
-        <div className="relative flex items-start justify-between gap-2">
-          {/* Icon */}
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{
-              background: `rgba(${hexToRgb(tool.color)}, 0.12)`,
-              color: tool.color,
-            }}
-          >
+        <div className="flex items-start justify-between gap-2">
+          <div className="w-12 h-12 rounded-full bg-mint dark:bg-gray-800 text-forest dark:text-mint group-hover:bg-forest group-hover:text-gray-50 dark:group-hover:bg-mint dark:group-hover:text-gray-950 flex items-center justify-center flex-shrink-0 transition-colors">
             <ToolIcon name={tool.icon} className="w-5 h-5" />
           </div>
-
-          {/* Coming soon badge */}
           {tool.comingSoon && (
-            <span className="flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-500 uppercase tracking-wider">
+            <span className="flex-shrink-0 text-xs font-semibold px-3 py-1 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
               Soon
             </span>
           )}
         </div>
 
-        <div className="relative flex-1 flex flex-col gap-1">
-          <h3 className="text-gray-900 dark:text-white font-semibold text-sm leading-snug">{tool.name}</h3>
-          <p className="text-gray-500 text-xs leading-relaxed line-clamp-2">{tool.description}</p>
+        <div className="flex flex-col gap-2">
+          <h3 className="font-display text-2xl leading-tight text-gray-900 dark:text-gray-50">{tool.name}</h3>
+          <p className="text-sm leading-6 text-gray-700 dark:text-gray-400 line-clamp-2 min-h-[3rem]">{tool.description}</p>
         </div>
       </div>
     </Link>
@@ -101,39 +73,37 @@ export default function AllToolsPage() {
   const comingSoonCount = filteredTools.filter((t) => t.comingSoon).length
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-paper dark:bg-gray-950">
       {/* ── Page header ──────────────────────────────────────────────────── */}
-      <div className="border-b border-gray-200 dark:border-gray-800/60 bg-gray-100/60 dark:bg-gray-900/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-purple-400 mb-4">
-              {totalToolCount} tools · 100% free
-            </p>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">
-              All Tools
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 text-lg max-w-xl mx-auto leading-relaxed">
-              Everything you need for PDFs, images, documents, and more —
-              completely free, no account required.
-            </p>
-          </motion.div>
-        </div>
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-20 pt-16 lg:pt-24 pb-12 lg:pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="text-base font-medium tracking-wide text-leaf dark:text-green-300 mb-6">
+            {totalToolCount} tools · 100% free
+          </p>
+          <h1 className="font-display font-light text-6xl sm:text-7xl lg:text-8xl leading-[1.05] tracking-[-0.03em] text-gray-900 dark:text-gray-50 mb-8">
+            What would you like to do?
+          </h1>
+          <p className="text-xl leading-9 text-gray-700 dark:text-gray-400 max-w-xl">
+            Everything you need for PDFs, images and documents. Free, no account, and your files
+            never leave your device.
+          </p>
+        </motion.div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-20 pb-24 lg:pb-40">
 
         {/* ── Search bar ─────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
-          className="relative mb-5 max-w-2xl mx-auto"
+          className="relative mb-8 max-w-xl"
         >
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+          <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-forest dark:text-mint pointer-events-none" />
           <input
             type="text"
             inputMode="search"
@@ -141,12 +111,12 @@ export default function AllToolsPage() {
             placeholder={`Search ${totalToolCount} tools by name or description…`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-11 pr-10 py-3.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-800 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-colors text-sm"
+            aria-label="Search tools" className="w-full h-14 pl-14 pr-14 bg-sage dark:bg-gray-900 rounded-full text-gray-900 dark:text-gray-50 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-leaf text-base"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded text-gray-500 hover:text-gray-300 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
@@ -159,10 +129,10 @@ export default function AllToolsPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.4, delay: 0.18 }}
-          className="relative mb-8"
+          className="relative mb-12"
         >
         {/* Right-edge fade hint — indicates more pills to scroll to on mobile */}
-        <div className="pointer-events-none absolute right-0 inset-y-0 w-12 bg-gradient-to-l from-gray-50 dark:from-gray-950 to-transparent z-10 lg:hidden" />
+        <div className="pointer-events-none absolute right-0 inset-y-0 w-12 bg-gradient-to-l from-paper dark:from-gray-950 to-transparent z-10 lg:hidden" />
         <div
           className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-hide"
           style={{ WebkitOverflowScrolling: 'touch' }}
@@ -170,17 +140,17 @@ export default function AllToolsPage() {
           {/* "All" pill */}
           <button
             onClick={() => setActiveCat('all')}
-            className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+            className={`flex-shrink-0 inline-flex items-center gap-2 h-12 px-6 rounded-full text-base font-semibold transition-colors ${
               activeCat === 'all'
-                ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700'
+                ? 'bg-forest text-gray-50 dark:bg-mint dark:text-gray-950'
+                : 'bg-sage dark:bg-gray-800 text-gray-900 dark:text-gray-200 hover:bg-mint dark:hover:bg-gray-700'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             All
             <span
               className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
-                activeCat === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
+                activeCat === 'all' ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
               }`}
             >
               {totalToolCount}
@@ -192,22 +162,17 @@ export default function AllToolsPage() {
             <button
               key={cat.id}
               onClick={() => setActiveCat(cat.id)}
-              className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+              className={`flex-shrink-0 inline-flex items-center gap-2 h-12 px-6 rounded-full text-base font-semibold transition-colors ${
                 activeCat === cat.id
-                  ? 'text-white shadow-sm'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700'
+                  ? 'bg-forest text-gray-50 dark:bg-mint dark:text-gray-950'
+                  : 'bg-sage dark:bg-gray-800 text-gray-900 dark:text-gray-200 hover:bg-mint dark:hover:bg-gray-700'
               }`}
-              style={
-                activeCat === cat.id
-                  ? { background: cat.color, boxShadow: `0 2px 12px rgba(${hexToRgb(cat.color)}, 0.3)` }
-                  : {}
-              }
             >
               <ToolIcon name={cat.icon} className="w-3.5 h-3.5" />
               {cat.name}
               <span
                 className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
-                  activeCat === cat.id ? 'bg-black/20 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
+                  activeCat === cat.id ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
                 }`}
               >
                 {cat.toolCount}
@@ -244,7 +209,7 @@ export default function AllToolsPage() {
           {(query || activeCat !== 'all') && (
             <button
               onClick={() => { setQuery(''); setActiveCat('all') }}
-              className="text-xs font-medium text-purple-400 hover:text-purple-300 transition-colors"
+              className="text-xs font-medium text-leaf dark:text-green-300 hover:underline transition-colors"
             >
               Clear filters
             </button>
@@ -254,7 +219,7 @@ export default function AllToolsPage() {
         {/* ── Tools grid ─────────────────────────────────────────────────── */}
         <motion.div
           layout
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           <AnimatePresence mode="popLayout">
             {filteredTools.map((tool) => (
@@ -280,7 +245,7 @@ export default function AllToolsPage() {
             animate={{ opacity: 1 }}
             className="text-center py-24"
           >
-            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 flex items-center justify-center mx-auto mb-5 shadow-sm dark:shadow-none">
+            <div className="w-16 h-16 rounded-full bg-sage dark:bg-gray-900 flex items-center justify-center mx-auto mb-5 shadow-sm dark:shadow-none">
               <Search className="w-7 h-7 text-gray-400 dark:text-gray-700" />
             </div>
             <p className="text-gray-600 dark:text-gray-400 font-medium mb-1">
@@ -289,31 +254,12 @@ export default function AllToolsPage() {
             <p className="text-gray-500 dark:text-gray-600 text-sm mb-5">Try a different keyword or clear the search.</p>
             <button
               onClick={() => { setQuery(''); setActiveCat('all') }}
-              className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"
+              className="text-sm font-semibold text-leaf dark:text-green-300 hover:underline transition-colors"
             >
               Show all tools
             </button>
           </motion.div>
         )}
-
-        {/* ── Ad placeholder ─────────────────────────────────────────────── */}
-        <div className="mt-20">
-          <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
-            <div className="flex items-center gap-2 px-5 py-2.5 bg-gray-100/80 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700/60">
-              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-500">
-                Advertisement
-              </span>
-              <span className="ml-auto text-[10px] text-gray-500 dark:text-gray-600">
-                Keeping PDFworks free for everyone
-              </span>
-            </div>
-            <div className="h-[90px] flex items-center justify-center bg-white dark:bg-gray-900/50">
-              <p className="text-sm text-gray-400 dark:text-gray-600 italic select-none">
-                Ad space — keeping PDFworks free for everyone
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

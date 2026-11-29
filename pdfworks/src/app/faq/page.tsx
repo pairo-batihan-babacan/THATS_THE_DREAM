@@ -46,35 +46,35 @@ export default function FaqPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div className="max-w-3xl mx-auto px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="mb-10">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+      <header className="mb-16">
+        <h1 className="font-display font-light text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-[-0.03em] text-gray-900 dark:text-gray-50">
           Frequently Asked Questions
         </h1>
-        <p className="mt-3 text-gray-600 dark:text-gray-400">
+        <p className="mt-6 text-xl leading-9 text-gray-700 dark:text-gray-400">
           Everything about privacy, file limits, formats, and how the tools work.
         </p>
       </header>
 
-      <div className="space-y-10">
+      <div className="space-y-16">
         {categories.map((cat) => (
           <section key={cat.category}>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-3">
+            <h2 className="text-base font-medium tracking-wide text-leaf dark:text-green-300 mb-4">
               {cat.category}
             </h2>
-            <div className="divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800">
+            <div className="divide-y divide-gray-300 dark:divide-gray-700 border-y border-gray-300 dark:border-gray-700">
               {cat.items.map((item) => (
                 <details key={item.q} className="group py-1">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3.5 text-left font-medium text-gray-900 dark:text-white marker:content-none">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-5 text-left font-display text-2xl leading-snug text-gray-900 dark:text-gray-50 marker:content-none">
                     <span>{item.q}</span>
                     <span
                       aria-hidden="true"
-                      className="mt-1 shrink-0 text-gray-400 transition-transform duration-200 group-open:rotate-180"
+                      className="mt-2 shrink-0 text-xs text-leaf transition-transform duration-200 group-open:rotate-180"
                     >
                       ▼
                     </span>

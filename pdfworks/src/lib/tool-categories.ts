@@ -20,7 +20,7 @@ export const categories: ToolCategory[] = [
     name: 'PDF Tools',
     description:
       'Compress, merge, split, rotate, edit, sign, secure, and transform your PDF files — no upload limits, no watermarks.',
-    color: '#e74c3c',
+    color: '#256243',
     icon: 'FileText',
     href: '/tools?cat=pdf',
     toolCount: getToolsByCategory('pdf').length,
@@ -31,7 +31,7 @@ export const categories: ToolCategory[] = [
     name: 'Convert',
     description:
       'Transform documents between PDF, Word, Excel, PowerPoint, HTML, Markdown, and image formats in seconds.',
-    color: '#3498db',
+    color: '#256243',
     icon: 'ArrowLeftRight',
     href: '/tools?cat=convert',
     toolCount: getToolsByCategory('convert').length,
@@ -42,7 +42,7 @@ export const categories: ToolCategory[] = [
     name: 'Image Tools',
     description:
       'Compress, convert, resize, crop, and strip sensitive metadata from your images — JPEG, PNG, WebP, HEIC, and more.',
-    color: '#2ecc71',
+    color: '#256243',
     icon: 'Image',
     href: '/tools?cat=image',
     toolCount: getToolsByCategory('image').length,
@@ -53,7 +53,7 @@ export const categories: ToolCategory[] = [
     name: 'Document Tools',
     description:
       'OCR scanned images, edit Markdown, convert CSV to JSON, and more — handy utilities for everyday document work.',
-    color: '#f39c12',
+    color: '#256243',
     icon: 'FileEdit',
     href: '/tools?cat=document',
     toolCount: getToolsByCategory('document').length,

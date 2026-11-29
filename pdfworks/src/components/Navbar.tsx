@@ -4,11 +4,12 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTheme } from 'next-themes'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Zap, Sun, Moon, Menu, X, ChevronDown, ArrowRight, LayoutGrid } from 'lucide-react'
+import { Sun, Moon, Menu, X, ChevronDown, ArrowRight, LayoutGrid } from 'lucide-react'
 import { categories, getToolsByCategory } from '@/lib/tool-categories'
 import type { ToolCategory } from '@/lib/tool-categories'
 import type { Tool } from '@/lib/tools-registry'
 import { ToolIcon } from '@/components/ToolIcon'
+import { LogoMark } from '@/components/LogoMark'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -256,11 +257,9 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 flex-shrink-0 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center shadow-md group-hover:shadow-purple-500/40 transition-shadow">
-              <Zap className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-lg tracking-tight text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-              PDFworks<span className="text-purple-500">.io</span>
+            <LogoMark />
+            <span className="font-display text-2xl text-gray-900 dark:text-gray-50 group-hover:text-leaf dark:group-hover:text-green-300 transition-colors">
+              PDFworks
             </span>
           </Link>
 
@@ -337,10 +336,10 @@ export default function Navbar() {
             <button
               ref={allToolsBtnRef}
               onClick={() => { setAllToolsOpen((v) => !v); setOpenDropdown(null) }}
-              className={`ml-2 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all shadow-sm ${
+              className={`ml-2 flex items-center gap-2 h-10 px-6 rounded-full text-sm font-semibold text-gray-50 dark:text-gray-950 transition-colors ${
                 allToolsOpen
-                  ? 'bg-gradient-to-r from-purple-700 to-blue-700 shadow-purple-500/20'
-                  : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 hover:shadow-purple-500/30'
+                  ? 'bg-leaf dark:bg-green-300'
+                  : 'bg-forest dark:bg-mint hover:bg-leaf dark:hover:bg-green-300'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -413,14 +412,6 @@ export default function Navbar() {
               transition={{ duration: 0.22, ease: 'easeOut' as const }}
               className="fixed top-16 left-0 right-0 z-[90] bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 shadow-2xl max-h-[calc(100vh-4rem)] overflow-y-auto"
             >
-              {/* Top accent stripe */}
-              <div
-                className="h-[2px] w-full"
-                style={{
-                  background:
-                    'linear-gradient(to right, #e74c3c, #3498db, #2ecc71, #f39c12, #1abc9c, #e67e22)',
-                }}
-              />
 
               <div className="max-w-7xl mx-auto px-6 py-7">
                 {/* Header row */}
@@ -498,11 +489,9 @@ export default function Navbar() {
               {/* Drawer header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
-                    <Zap className="w-3.5 h-3.5 text-white" />
-                  </div>
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    PDFworks<span className="text-purple-500">.io</span>
+                  <LogoMark className="w-6 h-6" />
+                  <span className="font-display text-xl text-gray-900 dark:text-gray-50">
+                    PDFworks
                   </span>
                 </div>
                 <button
@@ -613,7 +602,7 @@ export default function Navbar() {
               >
                 <Link
                   href="/tools"
-                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 transition-all shadow-sm"
+                  className="flex items-center justify-center gap-2 w-full h-12 rounded-full text-sm font-semibold text-gray-50 dark:text-gray-950 bg-forest dark:bg-mint hover:bg-leaf dark:hover:bg-green-300 transition-colors"
                   onClick={closeMobile}
                 >
                   <LayoutGrid className="w-4 h-4" />

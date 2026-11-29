@@ -316,7 +316,7 @@ function Tooltip({ children, label }: { children: React.ReactNode; label: string
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.94 }}
             transition={{ duration: 0.12 }}
-            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 px-3 py-1.5 bg-gray-800 text-gray-200 text-xs rounded-lg whitespace-nowrap pointer-events-none border border-gray-700 shadow-xl z-50"
+            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 px-3 py-1.5 bg-sage dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs rounded-lg whitespace-nowrap pointer-events-none border border-gray-300 dark:border-gray-700 shadow-xl z-50"
           >
             {label}
             <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800" />
@@ -333,7 +333,7 @@ function Breadcrumb({ tool, category }: { tool: Tool; category: ToolCategory | u
   return (
     <div className="border-b border-gray-200 dark:border-gray-800/60 bg-gray-100/50 dark:bg-gray-900/30">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <nav className="flex items-center gap-0.5 text-xs text-gray-500 overflow-x-auto scrollbar-hide whitespace-nowrap">
+        <nav className="flex items-center gap-0.5 text-xs text-gray-600 dark:text-gray-500 overflow-x-auto scrollbar-hide whitespace-nowrap">
           <Link href="/" className="flex items-center gap-1 py-2 px-1.5 rounded hover:text-gray-900 dark:hover:text-gray-300 transition-colors active:opacity-70">
             <Home className="w-3 h-3" />
             Home
@@ -608,18 +608,18 @@ function HowToSection({ steps, color }: { steps: { title: string; description: s
   const rgb = hexToRgb(color)
   return (
     <div className="mb-12">
-      <h2 className="text-xl font-black text-white mb-6">How to use</h2>
+      <h2 className="font-display font-light text-3xl text-gray-900 dark:text-gray-50 mb-8">How to use</h2>
       <div className="grid sm:grid-cols-3 gap-4">
         {steps.map((step, i) => (
-          <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+          <div key={i} className="bg-sage dark:bg-gray-900 rounded-[20px] p-6">
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black mb-3"
               style={{ background: `rgba(${rgb}, 0.12)`, color }}
             >
               {i + 1}
             </div>
-            <h3 className="text-white font-bold text-sm mb-1.5">{step.title}</h3>
-            <p className="text-gray-500 text-xs leading-relaxed">{step.description}</p>
+            <h3 className="text-gray-900 dark:text-gray-50 font-semibold text-base mb-2">{step.title}</h3>
+            <p className="text-gray-700 dark:text-gray-400 text-sm leading-6">{step.description}</p>
           </div>
         ))}
       </div>
@@ -632,21 +632,21 @@ function HowToSection({ steps, color }: { steps: { title: string; description: s
 function RelatedTools({ tools: relTools }: { tools: Tool[] }) {
   return (
     <div className="mb-12">
-      <h2 className="text-xl font-black text-white mb-6">Related tools</h2>
+      <h2 className="font-display font-light text-3xl text-gray-900 dark:text-gray-50 mb-8">Related tools</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {relTools.map((t) => {
           const rgb = hexToRgb(t.color)
           return (
             <Link key={t.id} href={t.route} className="group block">
-              <div className="bg-gray-900 border border-gray-800 group-hover:border-gray-600 rounded-xl p-4 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-black/30">
+              <div className="bg-sage dark:bg-gray-900 group-hover:bg-mint dark:group-hover:bg-gray-800 rounded-[20px] p-5 transition-colors duration-200">
                 <div
                   className="w-9 h-9 rounded-lg flex items-center justify-center mb-3"
                   style={{ background: `rgba(${rgb}, 0.12)`, color: t.color }}
                 >
                   <ToolIcon name={t.icon} className="w-4 h-4" />
                 </div>
-                <p className="text-white text-sm font-semibold mb-1">{t.name}</p>
-                <p className="text-gray-500 text-xs leading-relaxed line-clamp-2">{t.description}</p>
+                <p className="text-gray-900 dark:text-gray-50 text-sm font-semibold mb-1">{t.name}</p>
+                <p className="text-gray-700 dark:text-gray-400 text-sm leading-6 line-clamp-2">{t.description}</p>
               </div>
             </Link>
           )
@@ -683,8 +683,8 @@ function ComingSoonPage({ tool, category }: { tool: Tool; category: ToolCategory
             Coming Soon
           </span>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-white mb-3 tracking-tight">{tool.name}</h1>
-          <p className="text-gray-400 text-lg mb-8">{tool.description}</p>
+          <h1 className="font-display font-light text-4xl sm:text-5xl text-gray-900 dark:text-gray-50 mb-3 tracking-tight">{tool.name}</h1>
+          <p className="text-gray-700 dark:text-gray-400 text-lg mb-8">{tool.description}</p>
 
           {!submitted ? (
             <div className="flex flex-col sm:flex-row gap-2 max-w-sm mx-auto">
@@ -694,11 +694,11 @@ function ComingSoonPage({ tool, category }: { tool: Tool; category: ToolCategory
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && email && setSubmitted(true)}
-                className="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 transition-colors"
+                className="flex-1 bg-sage dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-full px-5 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition-colors"
               />
               <button
                 onClick={() => email && setSubmitted(true)}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold text-white bg-purple-600 hover:bg-purple-500 transition-colors"
+                className="w-full sm:w-auto px-6 py-3 rounded-full text-sm font-semibold text-gray-50 bg-forest hover:bg-leaf transition-colors"
               >
                 Notify me
               </button>
@@ -707,17 +707,17 @@ function ComingSoonPage({ tool, category }: { tool: Tool; category: ToolCategory
             <motion.p
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-green-400 font-semibold"
+              className="text-leaf dark:text-green-400 font-semibold"
             >
               You&apos;re on the list.
             </motion.p>
           )}
 
-          <p className="text-gray-600 text-sm mt-4">Get an email when {tool.name} launches — no spam, ever.</p>
+          <p className="text-gray-600 dark:text-gray-500 text-sm mt-4">Get an email when {tool.name} launches — no spam, ever.</p>
 
           <Link
             href="/tools"
-            className="inline-flex items-center gap-2 mt-10 text-sm text-gray-500 hover:text-gray-300 transition-colors"
+            className="inline-flex items-center gap-2 mt-10 text-sm text-gray-600 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-300 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Browse available tools
@@ -793,13 +793,13 @@ function MarkdownEditorTool({
         >
           <div
             className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: 'rgba(243, 156, 18, 0.15)', color: '#f39c12' }}
+            style={{ background: 'rgba(37, 98, 67, 0.12)', color: '#256243' }}
           >
             <ToolIcon name={tool.icon} className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -811,14 +811,14 @@ function MarkdownEditorTool({
           className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden mb-8"
         >
           {/* Tab bar */}
-          <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-800">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 dark:border-gray-800">
             <div className="flex gap-1">
               {(['write', 'preview'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    tab === t ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-300'
+                    tab === t ? 'bg-forest dark:bg-gray-800 text-gray-50' : 'text-gray-600 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-300'
                   }`}
                 >
                   {t === 'write' ? <FileText className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -844,7 +844,7 @@ function MarkdownEditorTool({
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  className="w-full bg-transparent text-gray-300 text-sm font-mono leading-relaxed p-6 focus:outline-none resize-none min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
+                  className="w-full bg-transparent text-gray-800 dark:text-gray-300 text-sm font-mono leading-relaxed p-6 focus:outline-none resize-none min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
                   placeholder="Start writing Markdown here…"
                   spellCheck={false}
                 />
@@ -856,7 +856,7 @@ function MarkdownEditorTool({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="p-6 text-gray-400 text-sm leading-relaxed min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
+                className="p-6 text-gray-600 dark:text-gray-400 text-sm leading-relaxed min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
                 style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'inherit' }}
               >
                 {content || <span className="text-gray-700 italic">Nothing to preview yet.</span>}
@@ -865,17 +865,17 @@ function MarkdownEditorTool({
           </AnimatePresence>
 
           {/* Footer toolbar */}
-          <div className="flex items-center gap-3 px-4 py-3 border-t border-gray-800">
+          <div className="flex items-center gap-3 px-4 py-3 border-t border-gray-200 dark:border-gray-800">
             <button
               onClick={copyMarkdown}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sage dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
             >
               <Copy className="w-3.5 h-3.5" />
               {copied ? 'Copied!' : 'Copy Markdown'}
             </button>
             <button
               onClick={downloadMd}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sage dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Download .md
@@ -996,7 +996,7 @@ function BatchModePanel({
         </div>
         <div className="flex-1 min-w-0">
           <h1 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight truncate">{tool.name}</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Batch mode — process multiple files at once</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">Batch mode — process multiple files at once</p>
         </div>
         <button
           onClick={onBack}
@@ -1019,11 +1019,11 @@ function BatchModePanel({
             }`}
           >
             <input {...getInputProps()} />
-            <Upload className={`w-6 h-6 mx-auto mb-2 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-500'}`} />
+            <Upload className={`w-6 h-6 mx-auto mb-2 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-600 dark:text-gray-500'}`} />
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
               {isDragActive ? 'Drop files here!' : `Drop ${acceptLabel} files here`}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-600 mt-1">or click to browse · all files share the same settings</p>
+            <p className="text-xs text-gray-600 dark:text-gray-600 mt-1">or click to browse · all files share the same settings</p>
           </div>
 
           {/* File rows */}
@@ -1038,11 +1038,11 @@ function BatchModePanel({
                     {item.status === 'processing' ? (
                       <Loader2 className="w-4 h-4 animate-spin" style={{ color: tool.color }} />
                     ) : item.status === 'done' ? (
-                      <CheckCircle className="w-4 h-4 text-green-400" />
+                      <CheckCircle className="w-4 h-4 text-leaf dark:text-green-400" />
                     ) : item.status === 'error' ? (
                       <AlertCircle className="w-4 h-4 text-red-400" />
                     ) : (
-                      <FileText className="w-4 h-4 text-gray-400" />
+                      <FileText className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -1057,7 +1057,7 @@ function BatchModePanel({
                             transition={{ duration: 0.3 }}
                           />
                         </div>
-                        <p className="text-[10px] text-gray-500 mt-0.5">{Math.round(item.progress)}%</p>
+                        <p className="text-[10px] text-gray-600 dark:text-gray-500 mt-0.5">{Math.round(item.progress)}%</p>
                       </div>
                     ) : item.status === 'error' ? (
                       <p className="text-xs text-red-400 mt-0.5 truncate">{item.errorMsg || 'Processing failed'}</p>
@@ -1066,14 +1066,14 @@ function BatchModePanel({
                         Ready · {item.blob ? formatBytes(item.blob.size) : ''}
                       </p>
                     ) : (
-                      <p className="text-xs text-gray-500 mt-0.5">{formatBytes(item.file.size)}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-500 mt-0.5">{formatBytes(item.file.size)}</p>
                     )}
                   </div>
                   {item.status === 'done' && (
                     <button
                       onClick={() => downloadItem(item)}
                       title="Download"
-                      className="p-1.5 rounded-lg bg-green-500/10 text-green-400 hover:bg-green-500/20 transition-colors flex-shrink-0"
+                      className="p-1.5 rounded-lg bg-green-500/10 text-leaf dark:text-green-400 hover:bg-green-500/20 transition-colors flex-shrink-0"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </button>
@@ -1081,7 +1081,7 @@ function BatchModePanel({
                   {!running && item.status !== 'processing' && (
                     <button
                       onClick={() => removeItem(item.id)}
-                      className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                      className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1093,8 +1093,8 @@ function BatchModePanel({
 
           {/* Options */}
           {hasOptions && items.length > 0 && (
-            <div className="mb-5 bg-gray-800/50 rounded-xl p-4">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+            <div className="mb-5 bg-sage dark:bg-gray-800/50 rounded-xl p-4">
+              <h3 className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-3">
                 Options <span className="normal-case font-normal text-gray-600">(applied to all files)</span>
               </h3>
               <ToolOptions toolId={tool.id} options={options} onChange={onOptionsChange} />
@@ -1120,7 +1120,7 @@ function BatchModePanel({
                 <button
                   onClick={downloadAll}
                   title="Download all completed files"
-                  className="px-5 py-3.5 rounded-xl border border-gray-700 text-gray-300 hover:text-white hover:border-gray-600 transition-colors text-sm font-semibold flex items-center gap-2"
+                  className="px-5 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 transition-colors text-sm font-semibold flex items-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   All
@@ -1429,7 +1429,7 @@ function FileToolInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
           {category && (
             <span
@@ -1474,13 +1474,13 @@ function FileToolInterface({
                     className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center mx-auto mb-5"
                   >
                     <Upload
-                      className={`w-7 h-7 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-500'}`}
+                      className={`w-7 h-7 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-600 dark:text-gray-500'}`}
                     />
                   </motion.div>
                   <p className="text-gray-900 dark:text-white font-semibold text-lg mb-2">
                     {isDragActive ? 'Drop it!' : `Drop your ${acceptLabel} here`}
                   </p>
-                  <p className="text-gray-500 text-sm mb-6">or click to browse files</p>
+                  <p className="text-gray-600 dark:text-gray-500 text-sm mb-6">or click to browse files</p>
                   <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
                     <Shield className="w-3.5 h-3.5" />
                     Runs in your browser · No account needed
@@ -1490,7 +1490,7 @@ function FileToolInterface({
                   <button
                     type="button"
                     onClick={() => setBatchMode(true)}
-                    className="mt-4 text-xs text-gray-500 hover:text-gray-300 transition-colors inline-flex items-center gap-1.5 mx-auto"
+                    className="mt-4 text-xs text-gray-600 dark:text-gray-500 hover:text-gray-300 transition-colors inline-flex items-center gap-1.5 mx-auto"
                   >
                     <Plus className="w-3 h-3" />
                     Process multiple files at once
@@ -1530,11 +1530,11 @@ function FileToolInterface({
                       </motion.div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-gray-900 dark:text-white font-medium truncate">{file.name}</p>
-                        <p className="text-xs text-gray-500">{formatBytes(file.size)}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-500">{formatBytes(file.size)}</p>
                       </div>
                       <button
                         onClick={() => removeFile(i)}
-                        className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                        className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1549,15 +1549,15 @@ function FileToolInterface({
                     className="border border-dashed border-gray-300 dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-2 cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800/20 transition-all mb-5"
                   >
                     <input {...getInputProps()} />
-                    <Plus className="w-4 h-4 text-gray-500" />
-                    <span className="text-sm text-gray-500">Add more files</span>
+                    <Plus className="w-4 h-4 text-gray-600 dark:text-gray-500" />
+                    <span className="text-sm text-gray-600 dark:text-gray-500">Add more files</span>
                   </div>
                 )}
 
                 {/* Options */}
                 {hasOptions && (
-                  <div className="mb-5 bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Options</h3>
+                  <div className="mb-5 bg-sage dark:bg-gray-800/50 rounded-xl p-4">
+                    <h3 className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-3">Options</h3>
                     <ToolOptions
                       toolId={tool.id}
                       options={options}
@@ -1577,7 +1577,7 @@ function FileToolInterface({
                   </button>
                   <button
                     onClick={reset}
-                    className="px-4 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 transition-colors"
+                    className="px-4 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 transition-colors"
                     title="Start over"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -1603,7 +1603,7 @@ function FileToolInterface({
                   <Loader2 className="w-8 h-8 animate-spin" />
                 </div>
                 <p className="text-gray-900 dark:text-white font-semibold text-lg mb-1">Processing…</p>
-                <p className="text-gray-500 text-sm mb-8 min-h-[20px]">
+                <p className="text-gray-600 dark:text-gray-500 text-sm mb-8 min-h-[20px]">
                   {statusMsg || (
                     progress < 35  ? 'Analysing your file…' :
                     progress < 65  ? 'Applying transformations…' :
@@ -1612,7 +1612,7 @@ function FileToolInterface({
                   )}
                 </p>
                 <div className="max-w-sm mx-auto">
-                  <div className="flex justify-between text-xs text-gray-500 mb-2">
+                  <div className="flex justify-between text-xs text-gray-600 dark:text-gray-500 mb-2">
                     <span>Progress</span>
                     <span>{Math.round(progress)}%</span>
                   </div>
@@ -1664,16 +1664,16 @@ function FileToolInterface({
                   </svg>
                 </motion.div>
                 <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">Done!</h2>
-                <p className="text-gray-400 text-sm mb-1">Your file is ready — processed entirely in your browser.</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-1">Your file is ready — processed entirely in your browser.</p>
                 {outputBlob && files[0] && SIZE_CHANGE_TOOLS.has(tool.id) && (
                   <p className="text-xs text-gray-600 mb-6 flex items-center justify-center gap-1.5">
                     <span>{formatBytes(files[0].size)}</span>
                     <span className="text-gray-700">→</span>
-                    <span className={outputBlob.size < files[0].size ? 'text-green-400' : 'text-gray-400'}>
+                    <span className={outputBlob.size < files[0].size ? 'text-leaf' : 'text-gray-600 dark:text-gray-400'}>
                       {formatBytes(outputBlob.size)}
                     </span>
                     {outputBlob.size < files[0].size && (
-                      <span className="text-green-400">
+                      <span className="text-leaf dark:text-green-400">
                         ({Math.round((1 - outputBlob.size / files[0].size) * 100)}% smaller)
                       </span>
                     )}
@@ -1686,7 +1686,7 @@ function FileToolInterface({
                   <div className="mt-5 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
                     {/* Source preview */}
                     <div className="flex flex-col">
-                      <span className="text-xs text-gray-500 font-medium uppercase tracking-wide block mb-1.5">Source</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-500 font-medium uppercase tracking-wide block mb-1.5">Source</span>
                       <div className="flex-1 rounded-xl overflow-hidden border border-gray-700 bg-gray-950 flex items-center justify-center min-h-[16rem]">
                         {imgPreviewUrl ? (
                           <img src={imgPreviewUrl} alt="Source" className="max-h-72 w-full object-contain" />
@@ -1698,14 +1698,14 @@ function FileToolInterface({
                     {/* Editable extracted text */}
                     <div className="flex flex-col">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs text-gray-500 font-medium uppercase tracking-wide">Extracted text</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-500 font-medium uppercase tracking-wide">Extracted text</span>
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(ocrText)
                             setOcrCopied(true)
                             setTimeout(() => setOcrCopied(false), 2000)
                           }}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs text-gray-400 hover:text-white hover:bg-gray-700/60 transition-colors"
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-700/60 transition-colors"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           {ocrCopied ? 'Copied!' : 'Copy'}
@@ -1725,7 +1725,7 @@ function FileToolInterface({
                         className="flex-1 min-h-[16rem] w-full rounded-xl bg-gray-950 border border-gray-700 text-gray-200 text-sm font-mono p-4 resize-y focus:outline-none focus:border-indigo-500 leading-relaxed"
                         spellCheck={false}
                       />
-                      <p className="text-[10px] text-gray-500 mt-1">Edit above — download will reflect your changes</p>
+                      <p className="text-[10px] text-gray-600 dark:text-gray-500 mt-1">Edit above — download will reflect your changes</p>
                     </div>
                   </div>
                 )}
@@ -1737,14 +1737,14 @@ function FileToolInterface({
                         href={outputUrl || '#'}
                         download={outputName}
                         onClick={!outputUrl ? (e) => e.preventDefault() : undefined}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
                       >
                         <Download className="w-4 h-4" />
                         Download .txt
                       </a>
                       <button
                         onClick={reset}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
                       >
                         <RotateCcw className="w-4 h-4" />
                         Process another
@@ -1764,7 +1764,7 @@ function FileToolInterface({
                       </a>
                       <button
                         onClick={reset}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
                       >
                         <RotateCcw className="w-4 h-4" />
                         Process another
@@ -1788,13 +1788,13 @@ function FileToolInterface({
                 <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-5">
                   <AlertCircle className="w-8 h-8 text-red-400" />
                 </div>
-                <p className="text-white font-semibold mb-2">Something went wrong</p>
-                <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">
+                <p className="text-gray-900 dark:text-white font-semibold mb-2">Something went wrong</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mb-6 max-w-sm mx-auto">
                   {errorMsg || 'Please try again with a different file.'}
                 </p>
                 <button
                   onClick={reset}
-                  className="px-6 py-3 rounded-xl bg-gray-800 text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors"
+                  className="px-6 py-3 rounded-xl bg-sage dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors"
                 >
                   Try again
                 </button>
@@ -1850,18 +1850,18 @@ function ToolFaqSection({ toolId, color }: { toolId: string; color: string }) {
 
   return (
     <div className="mb-12">
-      <h2 className="text-xl font-black text-white mb-6">Frequently asked questions</h2>
+      <h2 className="font-display font-light text-3xl text-gray-900 dark:text-gray-50 mb-8">Frequently asked questions</h2>
       <div className="space-y-3">
         {seo.faqs.map((faq, i) => (
-          <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+          <div key={i} className="bg-sage dark:bg-gray-900 rounded-[20px] p-6">
             <div
               className="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black mb-3"
               style={{ background: `rgba(${rgb}, 0.12)`, color }}
             >
               Q
             </div>
-            <h3 className="text-white font-semibold text-sm mb-2">{faq.question}</h3>
-            <p className="text-gray-400 text-xs leading-relaxed">{faq.answer}</p>
+            <h3 className="text-gray-900 dark:text-gray-50 font-semibold text-base mb-2">{faq.question}</h3>
+            <p className="text-gray-700 dark:text-gray-400 text-sm leading-6">{faq.answer}</p>
           </div>
         ))}
       </div>
@@ -2011,7 +2011,7 @@ function MergePdfInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -2039,13 +2039,13 @@ function MergePdfInterface({
                   <div className="flex flex-col items-center justify-center h-72 text-center select-none">
                     <input {...getInputProps()} />
                     <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center mb-5">
-                      <Upload className="w-7 h-7 text-gray-400" />
+                      <Upload className="w-7 h-7 text-gray-600 dark:text-gray-400" />
                     </div>
                     <p className="text-gray-900 dark:text-white font-semibold text-lg mb-2">
                       Drop your PDFs here
                     </p>
-                    <p className="text-gray-500 text-sm mb-1">Add 2 or more files — drag cards to set the order</p>
-                    <p className="text-xs text-gray-400 flex items-center gap-1 mt-3">
+                    <p className="text-gray-600 dark:text-gray-500 text-sm mb-1">Add 2 or more files — drag cards to set the order</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1 mt-3">
                       <Shield className="w-3 h-3" /> Files processed locally in your browser
                     </p>
                   </div>
@@ -2053,7 +2053,7 @@ function MergePdfInterface({
                   <>
                     {/* Toolbar */}
                     <div className="flex items-center gap-3 mb-5 flex-wrap">
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
                         <span className="font-bold text-gray-900 dark:text-white">{files.length}</span> files
                         {totalPages > 0 && (
                           <> · <span className="font-bold text-gray-900 dark:text-white">{totalPages}</span> pages total</>
@@ -2112,7 +2112,7 @@ function MergePdfInterface({
                             ) : thumbs[idx] === 'err' ? (
                               <AlertCircle className="w-6 h-6 text-red-400" />
                             ) : (
-                              <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />
+                              <Loader2 className="w-5 h-5 text-gray-600 dark:text-gray-400 animate-spin" />
                             )}
                           </div>
 
@@ -2138,7 +2138,7 @@ function MergePdfInterface({
                             <p className="text-[10px] font-medium text-gray-700 dark:text-gray-300 truncate leading-tight">
                               {file.name.replace(/\.pdf$/i, '')}
                             </p>
-                            <p className="text-[9px] text-gray-400 mt-0.5">
+                            <p className="text-[9px] text-gray-600 dark:text-gray-400 mt-0.5">
                               {pageCounts[idx] ? `${pageCounts[idx]}p` : '…'} · {formatBytes(file.size)}
                             </p>
                           </div>
@@ -2151,9 +2151,9 @@ function MergePdfInterface({
                         className="aspect-[3/4] rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center gap-2 hover:border-purple-400 dark:hover:border-purple-500 hover:bg-purple-50/50 dark:hover:bg-purple-900/10 transition-all group"
                       >
                         <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center group-hover:bg-purple-100 dark:group-hover:bg-purple-900/40 transition-colors">
-                          <Plus className="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors" />
+                          <Plus className="w-4 h-4 text-gray-600 dark:text-gray-400 group-hover:text-purple-500 transition-colors" />
                         </div>
-                        <span className="text-[10px] font-medium text-gray-400 group-hover:text-purple-500 transition-colors">
+                        <span className="text-[10px] font-medium text-gray-600 dark:text-gray-400 group-hover:text-purple-500 transition-colors">
                           Add PDF
                         </span>
                       </button>
@@ -2172,7 +2172,7 @@ function MergePdfInterface({
                     transition={{ duration: 0.2 }}
                     className="mt-4 flex items-center justify-between bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl px-5 py-3.5"
                   >
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
                       Merging in order: <span className="font-bold text-gray-900 dark:text-white">1 → {files.length}</span>
                     </p>
                     <button
@@ -2190,7 +2190,7 @@ function MergePdfInterface({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-sm text-gray-400"
+                    className="mt-3 text-center text-sm text-gray-600 dark:text-gray-400"
                   >
                     Add at least one more PDF to merge
                   </motion.p>
@@ -2212,9 +2212,9 @@ function MergePdfInterface({
                 <Loader2 className="w-8 h-8 animate-spin" />
               </div>
               <p className="text-gray-900 dark:text-white font-semibold text-lg mb-1">Merging…</p>
-              <p className="text-gray-500 text-sm mb-8 min-h-[20px]">{statusMsg}</p>
+              <p className="text-gray-600 dark:text-gray-500 text-sm mb-8 min-h-[20px]">{statusMsg}</p>
               <div className="max-w-xs mx-auto">
-                <div className="flex justify-between text-xs text-gray-500 mb-2">
+                <div className="flex justify-between text-xs text-gray-600 dark:text-gray-500 mb-2">
                   <span>Progress</span><span>{Math.round(progress)}%</span>
                 </div>
                 <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
@@ -2258,9 +2258,9 @@ function MergePdfInterface({
               </motion.div>
               <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">Merged!</h2>
               {outputBlob && (
-                <p className="text-xs text-gray-500 mb-6 flex items-center justify-center gap-1.5">
+                <p className="text-xs text-gray-600 dark:text-gray-500 mb-6 flex items-center justify-center gap-1.5">
                   <span>{files.length} PDFs</span>
-                  <span className="text-gray-400">→</span>
+                  <span className="text-gray-600 dark:text-gray-400">→</span>
                   <span className="text-green-500 font-medium">{formatBytes(outputBlob.size)}</span>
                 </p>
               )}
@@ -2495,7 +2495,7 @@ function OrganizePdfInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -2514,10 +2514,10 @@ function OrganizePdfInterface({
               >
                 <input {...getInputProps()} />
                 <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center mx-auto mb-4">
-                  <Upload className={`w-7 h-7 transition-colors ${isDragActive ? 'text-red-500' : 'text-gray-400'}`} />
+                  <Upload className={`w-7 h-7 transition-colors ${isDragActive ? 'text-red-500' : 'text-gray-600 dark:text-gray-400'}`} />
                 </div>
                 <p className="text-gray-700 dark:text-gray-200 font-semibold text-lg mb-1">Drop your PDF here</p>
-                <p className="text-gray-400 dark:text-gray-500 text-sm">or click to select</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm">or click to select</p>
               </div>
               <ToolFaqSection toolId={tool.id} color={tool.color} />
               {relatedTools.length > 0 && <RelatedTools tools={relatedTools} />}
@@ -2536,7 +2536,7 @@ function OrganizePdfInterface({
               <Loader2 className="w-10 h-10 text-red-500 animate-spin mx-auto mb-4" />
               <p className="text-gray-700 dark:text-gray-200 font-semibold mb-1">Loading pages…</p>
               {loadProgress.total > 0 && (
-                <p className="text-gray-400 text-sm mb-4">{loadProgress.done} / {loadProgress.total}</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">{loadProgress.done} / {loadProgress.total}</p>
               )}
               <div className="w-48 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full mx-auto">
                 <div
@@ -2556,17 +2556,17 @@ function OrganizePdfInterface({
                 <div className="flex items-center gap-3">
                   <FileText className="w-4 h-4 text-red-500" />
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate max-w-xs">{file?.name}</span>
-                  <span className="text-xs text-gray-400">{pages.length} page{pages.length !== 1 ? 's' : ''}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400">{pages.length} page{pages.length !== 1 ? 's' : ''}</span>
                 </div>
                 <button
                   onClick={reset}
-                  className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex items-center gap-1 transition-colors"
+                  className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex items-center gap-1 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" /> Change file
                 </button>
               </div>
 
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-4 text-center">
+              <p className="text-xs text-gray-600 dark:text-gray-500 mb-4 text-center">
                 Drag to reorder · Use arrows to rotate · Click × to delete · Then hit Apply
               </p>
 
@@ -2615,15 +2615,15 @@ function OrganizePdfInterface({
                       <button
                         onClick={() => rotatePage(i, -1)}
                         title="Rotate left"
-                        className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                        className="p-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" />
                       </button>
-                      <span className="text-[10px] text-gray-400 w-7 text-center tabular-nums">{p.rotation}°</span>
+                      <span className="text-[10px] text-gray-600 dark:text-gray-400 w-7 text-center tabular-nums">{p.rotation}°</span>
                       <button
                         onClick={() => rotatePage(i, 1)}
                         title="Rotate right"
-                        className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                        className="p-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                       >
                         <RotateCw className="w-3 h-3" />
                       </button>
@@ -2641,7 +2641,7 @@ function OrganizePdfInterface({
                 >
                   <div>
                     <p className="text-sm font-semibold text-gray-900 dark:text-white">{pages.length} pages remaining</p>
-                    <p className="text-xs text-gray-400">Drag to reorder, rotate or delete pages</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">Drag to reorder, rotate or delete pages</p>
                   </div>
                   <button
                     onClick={applyChanges}
@@ -2679,7 +2679,7 @@ function OrganizePdfInterface({
                   style={{ width: `${processProgress}%`, background: tool.color }}
                 />
               </div>
-              <p className="text-xs text-gray-400 mt-2">{processProgress}%</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">{processProgress}%</p>
             </motion.div>
           )}
 
@@ -2696,7 +2696,7 @@ function OrganizePdfInterface({
                 <CheckCircle className="w-8 h-8 text-green-500" />
               </div>
               <h3 className="text-gray-900 dark:text-white font-bold text-xl mb-1">Done!</h3>
-              <p className="text-gray-400 text-sm mb-2">
+              <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                 {pages.length} page{pages.length !== 1 ? 's' : ''} · {formatBytes(outputBlob.size)}
               </p>
               <div className="flex items-center justify-center gap-3 mt-6">
@@ -3025,7 +3025,7 @@ function PageCanvasInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -3044,12 +3044,12 @@ function PageCanvasInterface({
               >
                 <input {...getInputProps()} />
                 <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center mx-auto mb-4">
-                  <Upload className={`w-7 h-7 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-400'}`} />
+                  <Upload className={`w-7 h-7 transition-colors ${isDragActive ? 'text-purple-400' : 'text-gray-600 dark:text-gray-400'}`} />
                 </div>
                 <p className="text-gray-700 dark:text-gray-200 font-semibold text-lg mb-1">
                   {isDragActive ? 'Drop it!' : 'Drop your PDF here'}
                 </p>
-                <p className="text-gray-400 text-sm">or click to select · processed locally in your browser</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">or click to select · processed locally in your browser</p>
               </div>
               <ToolFaqSection toolId={tool.id} color={tool.color} />
               {relatedTools.length > 0 && <RelatedTools tools={relatedTools} />}
@@ -3063,7 +3063,7 @@ function PageCanvasInterface({
               <Loader2 className="w-10 h-10 animate-spin mx-auto mb-4" style={{ color: tool.color }} />
               <p className="text-gray-700 dark:text-gray-200 font-semibold mb-1">Loading pages…</p>
               {loadProgress.total > 0 && (
-                <p className="text-gray-400 text-sm mb-4">{loadProgress.done} / {loadProgress.total}</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">{loadProgress.done} / {loadProgress.total}</p>
               )}
               <div className="w-48 h-1.5 bg-gray-200 dark:bg-gray-800 rounded-full mx-auto overflow-hidden">
                 <div className="h-full rounded-full transition-all"
@@ -3084,7 +3084,7 @@ function PageCanvasInterface({
                 <div className="flex items-center gap-3 min-w-0">
                   <FileText className="w-4 h-4 flex-shrink-0" style={{ color: tool.color }} />
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate max-w-xs">{file?.name}</span>
-                  <span className="text-xs text-gray-400 flex-shrink-0">{totalCount} pages</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0">{totalCount} pages</span>
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
                   {mode === 'rotate' ? (
@@ -3118,23 +3118,23 @@ function PageCanvasInterface({
                       <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-0.5" />
                       <button
                         onClick={() => { setPages(prev => prev.map(p => ({ ...p, rotation: 0 }))); setSelected(new Set()) }}
-                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
                         Reset
                       </button>
                     </>
                   ) : (
                     <>
                       <button onClick={selectAll}
-                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
                         All
                       </button>
                       <button onClick={deselectAll}
-                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
                         None
                       </button>
                     </>
                   )}
-                  <button onClick={reset} className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                  <button onClick={reset} className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
                     <X className="w-3.5 h-3.5" /> Change file
                   </button>
                 </div>
@@ -3168,7 +3168,7 @@ function PageCanvasInterface({
               )}
 
               {/* Hint */}
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-4 text-center">
+              <p className="text-xs text-gray-600 dark:text-gray-500 mb-4 text-center">
                 {mode === 'rotate' && 'Click to select · Shift+Click range · Ctrl+Click toggle · Drag empty space or right-click drag to lasso · use arrows for individual pages'}
                 {mode === 'delete' && 'Click pages to mark them for deletion · red = will be removed'}
                 {mode === 'keep'   && 'Click pages to toggle selection · blue = will be kept in the output'}
@@ -3250,22 +3250,22 @@ function PageCanvasInterface({
                           <button
                             onClick={(e) => { e.stopPropagation(); rotatePage(i, -1) }}
                             title="Rotate left 90°"
-                            className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                            className="p-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                             <RotateCcw className="w-3 h-3" />
                           </button>
-                          <span className={`text-[10px] w-8 text-center tabular-nums font-medium ${p.rotation !== 0 ? 'text-indigo-400' : 'text-gray-400'}`}>
+                          <span className={`text-[10px] w-8 text-center tabular-nums font-medium ${p.rotation !== 0 ? 'text-indigo-400' : 'text-gray-600 dark:text-gray-400'}`}>
                             {p.rotation}°
                           </span>
                           <button
                             onClick={(e) => { e.stopPropagation(); rotatePage(i, 1) }}
                             title="Rotate right 90°"
-                            className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                            className="p-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                             <RotateCw className="w-3 h-3" />
                           </button>
                         </div>
                       ) : (
                         <div className="px-1.5 py-1 text-center bg-white dark:bg-gray-900">
-                          <span className="text-[9px] text-gray-400">p.{i + 1}</span>
+                          <span className="text-[9px] text-gray-600 dark:text-gray-400">p.{i + 1}</span>
                         </div>
                       )}
                     </div>
@@ -3290,7 +3290,7 @@ function PageCanvasInterface({
                 >
                   {mode === 'rotate' && selected.size > 0 ? (
                     <>
-                      <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                      <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
                         <span className="font-bold text-gray-900 dark:text-white">{selected.size}</span> selected
                       </span>
                       <div className="flex items-center gap-1">
@@ -3310,7 +3310,7 @@ function PageCanvasInterface({
                         </button>
                       </div>
                       <button onClick={() => setSelected(new Set())}
-                        className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors px-2 py-1">
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors px-2 py-1">
                         Deselect all
                       </button>
                       <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" />
@@ -3330,7 +3330,7 @@ function PageCanvasInterface({
                           {mode === 'delete' && `${markedCount} of ${totalCount} pages marked for deletion`}
                           {mode === 'keep'   && `${markedCount} of ${totalCount} pages selected`}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
                           {mode === 'rotate' && (rotatedCount === 0 ? 'Select pages or use All CW / CCW buttons' : 'Ready to apply')}
                           {mode === 'delete' && `${totalCount - markedCount} will remain`}
                           {mode === 'keep'   && 'Unselected pages are discarded'}
@@ -3382,7 +3382,7 @@ function PageCanvasInterface({
                 </svg>
               </motion.div>
               <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">Done!</h2>
-              <p className="text-gray-400 text-sm mb-6">{formatBytes(outputBlob.size)}</p>
+              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">{formatBytes(outputBlob.size)}</p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href={outputUrl} download={outputName}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition-all"
@@ -3390,7 +3390,7 @@ function PageCanvasInterface({
                   <Download className="w-4 h-4" /> Download
                 </a>
                 <button onClick={reset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
                   <RotateCcw className="w-4 h-4" /> Process another
                 </button>
               </div>
@@ -3563,7 +3563,7 @@ function NumberPagesInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -3575,10 +3575,10 @@ function NumberPagesInterface({
                 isDragActive ? 'border-purple-400' : 'border-gray-300 dark:border-gray-700 hover:border-gray-500 dark:hover:border-gray-500'}`}>
                 <input {...getInputProps()} />
                 <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
-                  <Upload className="w-7 h-7 text-gray-400" />
+                  <Upload className="w-7 h-7 text-gray-600 dark:text-gray-400" />
                 </div>
                 <p className="text-gray-700 dark:text-gray-200 font-semibold text-lg mb-1">Drop your PDF here</p>
-                <p className="text-gray-400 text-sm">or click to select</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">or click to select</p>
               </div>
               <ToolFaqSection toolId={tool.id} color={tool.color} />
               {relatedTools.length > 0 && <RelatedTools tools={relatedTools} />}
@@ -3604,17 +3604,17 @@ function NumberPagesInterface({
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText className="w-4 h-4 flex-shrink-0" style={{ color: tool.color }} />
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">{file?.name}</span>
-                      {pageCount > 0 && <span className="text-xs text-gray-400 flex-shrink-0">{pageCount}p</span>}
+                      {pageCount > 0 && <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0">{pageCount}p</span>}
                     </div>
-                    <button onClick={reset} className="text-xs text-gray-400 hover:text-gray-300 flex items-center gap-1 transition-colors ml-2 flex-shrink-0">
+                    <button onClick={reset} className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-300 flex items-center gap-1 transition-colors ml-2 flex-shrink-0">
                       <X className="w-3 h-3" /> Change
                     </button>
                   </div>
 
                   {/* Position grid */}
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
-                      Position — <span className="text-gray-300 normal-case tracking-normal">{posLabel(position)}</span>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">
+                      Position — <span className="text-gray-700 dark:text-gray-300 normal-case tracking-normal">{posLabel(position)}</span>
                     </label>
                     <div className="inline-grid grid-cols-3 gap-1 p-1.5 bg-gray-100 dark:bg-gray-800 rounded-xl">
                       {NUM_POSITIONS.flat().map(pos => (
@@ -3637,7 +3637,7 @@ function NumberPagesInterface({
 
                   {/* Format */}
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">Format</label>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Format</label>
                     <div className="grid grid-cols-2 gap-2">
                       {NUM_FORMATS.map(f => (
                         <button key={f.id} onClick={() => setFormat(f.id)}
@@ -3656,19 +3656,19 @@ function NumberPagesInterface({
                   {/* Start from */}
                   <div className="flex items-center gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Start from</label>
+                      <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Start from</label>
                       <input type="number" min={1} value={startFrom}
                         onChange={e => setStartFrom(Math.max(1, parseInt(e.target.value) || 1))}
                         className="w-20 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-purple-500 transition-colors" />
                     </div>
                     <div className="flex-1">
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
-                        Font size — <span className="text-gray-300 normal-case tracking-normal">{fontSize}pt</span>
+                      <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
+                        Font size — <span className="text-gray-700 dark:text-gray-300 normal-case tracking-normal">{fontSize}pt</span>
                       </label>
                       <input type="range" min={7} max={20} step={1} value={fontSize}
                         onChange={e => setFontSize(parseInt(e.target.value))}
                         className="w-full" style={{ accentColor: tool.color }} />
-                      <div className="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>7pt</span><span>20pt</span></div>
+                      <div className="flex justify-between text-[10px] text-gray-600 dark:text-gray-400 mt-0.5"><span>7pt</span><span>20pt</span></div>
                     </div>
                   </div>
 
@@ -3681,7 +3681,7 @@ function NumberPagesInterface({
 
                 {/* ── Preview panel ── */}
                 <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6">
-                  <p className="text-xs font-medium text-gray-400 mb-4 flex items-center gap-1.5 uppercase tracking-wide">
+                  <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-4 flex items-center gap-1.5 uppercase tracking-wide">
                     <Eye className="w-3.5 h-3.5" /> Live preview
                   </p>
                   {thumb ? (
@@ -3694,10 +3694,10 @@ function NumberPagesInterface({
                     </div>
                   ) : (
                     <div className="aspect-[3/4] max-w-[260px] mx-auto bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
-                      <Loader2 className="w-6 h-6 text-gray-400 animate-spin" />
+                      <Loader2 className="w-6 h-6 text-gray-600 dark:text-gray-400 animate-spin" />
                     </div>
                   )}
-                  <p className="text-xs text-gray-400 mt-3 text-center">Position indicator on first page</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-3 text-center">Position indicator on first page</p>
                 </div>
               </div>
             </motion.div>
@@ -3711,7 +3711,7 @@ function NumberPagesInterface({
                 <Loader2 className="w-8 h-8 animate-spin" style={{ color: tool.color }} />
               </div>
               <p className="text-gray-700 dark:text-gray-200 font-semibold mb-2">Adding page numbers…</p>
-              <p className="text-gray-400 text-sm mb-6 min-h-[20px]">{statusMsg}</p>
+              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6 min-h-[20px]">{statusMsg}</p>
               <div className="max-w-xs mx-auto h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
                 <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                   animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
@@ -3739,7 +3739,7 @@ function NumberPagesInterface({
                   <Download className="w-4 h-4" /> Download
                 </a>
                 <button onClick={reset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-sm font-semibold transition-colors">
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-colors">
                   <RotateCcw className="w-4 h-4" /> Process another
                 </button>
               </div>
@@ -3755,7 +3755,7 @@ function NumberPagesInterface({
               <h3 className="text-gray-900 dark:text-white font-bold text-lg mb-2">Something went wrong</h3>
               <p className="text-red-400 text-sm mb-6">{errorMsg}</p>
               <button onClick={reset}
-                className="px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-white inline-flex items-center gap-2 transition-colors">
+                className="px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white inline-flex items-center gap-2 transition-colors">
                 <RotateCcw className="w-4 h-4" /> Try again
               </button>
             </motion.div>
@@ -4034,7 +4034,7 @@ function WatermarkInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{tool.name}</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{tool.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">{tool.description}</p>
           </div>
         </motion.div>
 
@@ -4046,10 +4046,10 @@ function WatermarkInterface({
                 isDragActive ? 'border-purple-400' : 'border-gray-300 dark:border-gray-700 hover:border-gray-500 dark:hover:border-gray-500'}`}>
                 <input {...getInputProps()} />
                 <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
-                  <Upload className="w-7 h-7 text-gray-400" />
+                  <Upload className="w-7 h-7 text-gray-600 dark:text-gray-400" />
                 </div>
                 <p className="text-gray-700 dark:text-gray-200 font-semibold text-lg mb-1">Drop your PDF here</p>
-                <p className="text-gray-400 text-sm">or click to select</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">or click to select</p>
               </div>
               <ToolFaqSection toolId={tool.id} color={tool.color} />
               {relatedTools.length > 0 && <RelatedTools tools={relatedTools} />}
@@ -4075,42 +4075,42 @@ function WatermarkInterface({
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText className="w-4 h-4 flex-shrink-0" style={{ color: tool.color }} />
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">{file?.name}</span>
-                      {pageCount > 0 && <span className="text-xs text-gray-400 flex-shrink-0">{pageCount}p</span>}
+                      {pageCount > 0 && <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0">{pageCount}p</span>}
                     </div>
-                    <button onClick={reset} className="text-xs text-gray-400 hover:text-gray-300 flex items-center gap-1 transition-colors ml-2 flex-shrink-0">
+                    <button onClick={reset} className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-300 flex items-center gap-1 transition-colors ml-2 flex-shrink-0">
                       <X className="w-3 h-3" /> Change
                     </button>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Watermark text</label>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Watermark text</label>
                     <input type="text" value={wmText} onChange={e => setWmText(e.target.value)}
                       placeholder="CONFIDENTIAL"
                       className="w-full bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-purple-500 transition-colors" />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
-                      Size — <span className="text-gray-300 normal-case tracking-normal">{wmFontSizePct}%</span>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
+                      Size — <span className="text-gray-700 dark:text-gray-300 normal-case tracking-normal">{wmFontSizePct}%</span>
                     </label>
                     <input type="range" min={4} max={30} step={1} value={wmFontSizePct}
                       onChange={e => setWmFontSizePct(parseInt(e.target.value))}
                       className="w-full" style={{ accentColor: tool.color }} />
-                    <div className="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>Small</span><span>Large</span></div>
+                    <div className="flex justify-between text-[10px] text-gray-600 dark:text-gray-400 mt-0.5"><span>Small</span><span>Large</span></div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
-                      Opacity — <span className="text-gray-300 normal-case tracking-normal">{wmOpacity}%</span>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
+                      Opacity — <span className="text-gray-700 dark:text-gray-300 normal-case tracking-normal">{wmOpacity}%</span>
                     </label>
                     <input type="range" min={5} max={80} step={1} value={wmOpacity}
                       onChange={e => setWmOpacity(parseInt(e.target.value))}
                       className="w-full" style={{ accentColor: tool.color }} />
-                    <div className="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>Subtle (5%)</span><span>Bold (80%)</span></div>
+                    <div className="flex justify-between text-[10px] text-gray-600 dark:text-gray-400 mt-0.5"><span>Subtle (5%)</span><span>Bold (80%)</span></div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">Color</label>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Color</label>
                     <div className="flex gap-2 flex-wrap">
                       {WM_COLORS.map(c => (
                         <button key={c.hex} onClick={() => setWmColor(c.hex)} title={c.label}
@@ -4126,13 +4126,13 @@ function WatermarkInterface({
                           : { borderStyle: 'dashed', borderColor: '#9ca3af' }}>
                         <input type="color" value={wmColor} onChange={e => setWmColor(e.target.value)}
                           className="opacity-0 absolute w-0 h-0" />
-                        {WM_COLORS.find(c => c.hex === wmColor) && <span className="text-[9px] text-gray-400 font-bold">+</span>}
+                        {WM_COLORS.find(c => c.hex === wmColor) && <span className="text-[9px] text-gray-600 dark:text-gray-400 font-bold">+</span>}
                       </label>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">Quick position</label>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Quick position</label>
                     <div className="grid grid-cols-3 gap-1" style={{ width: '6rem' }}>
                       {([
                         [0.15, 0.15], [0.5, 0.15], [0.85, 0.15],
@@ -4152,8 +4152,8 @@ function WatermarkInterface({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
-                      Rotation — <span className="text-gray-300 normal-case tracking-normal">{wmRotation}°</span>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
+                      Rotation — <span className="text-gray-700 dark:text-gray-300 normal-case tracking-normal">{wmRotation}°</span>
                     </label>
                     <div className="flex gap-1.5 flex-wrap">
                       {[-45, 0, 45, -90, 90].map(deg => (
@@ -4161,14 +4161,14 @@ function WatermarkInterface({
                           className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                             wmRotation === deg
                               ? 'border-transparent text-white'
-                              : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-400'
+                              : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-400'
                           }`}
                           style={wmRotation === deg ? { background: tool.color } : {}}>
                           {deg}°
                         </button>
                       ))}
                     </div>
-                    <p className="text-[10px] text-gray-400 mt-1.5">Or drag the ● handle in the preview</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-400 mt-1.5">Or drag the ● handle in the preview</p>
                   </div>
 
                   <button onClick={process} disabled={!wmText.trim()}
@@ -4180,7 +4180,7 @@ function WatermarkInterface({
 
                 {/* ── Canvas preview panel ── */}
                 <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5">
-                  <p className="text-xs font-medium text-gray-400 mb-3 uppercase tracking-wide flex items-center gap-1.5">
+                  <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-3 uppercase tracking-wide flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5" /> Interactive preview — drag text to position · drag ● to rotate
                   </p>
                   {thumb ? (
@@ -4197,10 +4197,10 @@ function WatermarkInterface({
                     </div>
                   ) : (
                     <div className="aspect-[3/4] max-w-[440px] mx-auto bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
-                      <Loader2 className="w-6 h-6 text-gray-400 animate-spin" />
+                      <Loader2 className="w-6 h-6 text-gray-600 dark:text-gray-400 animate-spin" />
                     </div>
                   )}
-                  <p className="text-xs text-gray-400 mt-3 text-center">Applied to all {pageCount} pages</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-3 text-center">Applied to all {pageCount} pages</p>
                 </div>
 
               </div>
@@ -4215,7 +4215,7 @@ function WatermarkInterface({
                 <Loader2 className="w-8 h-8 animate-spin" style={{ color: tool.color }} />
               </div>
               <p className="text-gray-700 dark:text-gray-200 font-semibold mb-2">Applying watermark…</p>
-              <p className="text-gray-400 text-sm mb-6 min-h-[20px]">{statusMsg}</p>
+              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6 min-h-[20px]">{statusMsg}</p>
               <div className="max-w-xs mx-auto h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
                 <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                   animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
@@ -4243,7 +4243,7 @@ function WatermarkInterface({
                   <Download className="w-4 h-4" /> Download
                 </a>
                 <button onClick={reset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-sm font-semibold transition-colors">
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-colors">
                   <RotateCcw className="w-4 h-4" /> Process another
                 </button>
               </div>
@@ -4259,7 +4259,7 @@ function WatermarkInterface({
               <h3 className="text-gray-900 dark:text-white font-bold text-lg mb-2">Something went wrong</h3>
               <p className="text-red-400 text-sm mb-6">{errorMsg}</p>
               <button onClick={reset}
-                className="px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-white inline-flex items-center gap-2 transition-colors">
+                className="px-6 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white inline-flex items-center gap-2 transition-colors">
                 <RotateCcw className="w-4 h-4" /> Try again
               </button>
             </motion.div>
@@ -4402,7 +4402,7 @@ function StripMetadataInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white">{tool.name}</h1>
-            <p className="text-gray-500 text-sm mt-0.5">View and remove hidden author, date, and application data from PDFs</p>
+            <p className="text-gray-600 dark:text-gray-500 text-sm mt-0.5">View and remove hidden author, date, and application data from PDFs</p>
           </div>
         </motion.div>
 
@@ -4429,7 +4429,7 @@ function StripMetadataInterface({
                   <p className="text-gray-900 dark:text-white font-bold text-lg mb-1">
                     {isDragActive ? 'Drop PDF here' : 'Upload a PDF'}
                   </p>
-                  <p className="text-gray-500 text-sm mb-5">
+                  <p className="text-gray-600 dark:text-gray-500 text-sm mb-5">
                     We&apos;ll scan for hidden metadata before you decide to strip it
                   </p>
                   <span className="px-5 py-2.5 rounded-xl text-white text-sm font-bold"
@@ -4446,7 +4446,7 @@ function StripMetadataInterface({
                 className="p-14 flex flex-col items-center justify-center text-center">
                 <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: tool.color }} />
                 <p className="text-gray-900 dark:text-white font-semibold">Reading metadata…</p>
-                <p className="text-gray-500 text-sm mt-1">Scanning title, author, dates, and application data</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Scanning title, author, dates, and application data</p>
               </motion.div>
             )}
 
@@ -4462,7 +4462,7 @@ function StripMetadataInterface({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-gray-900 dark:text-white font-semibold text-sm truncate">{file.name}</p>
-                    <p className="text-gray-500 text-xs mt-0.5">{formatBytes(file.size)}</p>
+                    <p className="text-gray-600 dark:text-gray-500 text-xs mt-0.5">{formatBytes(file.size)}</p>
                   </div>
                   {totalFields > 0 ? (
                     <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
@@ -4496,13 +4496,13 @@ function StripMetadataInterface({
                         {sections.map(section => (
                           <div key={section.id} className="rounded-xl border border-gray-100 dark:border-gray-800">
                             <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800 rounded-t-xl">
-                              <section.Icon className="w-3.5 h-3.5 text-gray-500" />
-                              <span className="text-xs font-bold uppercase tracking-wide text-gray-500">{section.label}</span>
+                              <section.Icon className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
+                              <span className="text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-500">{section.label}</span>
                             </div>
                             <div className="divide-y divide-gray-100 dark:divide-gray-800/60">
                               {section.fields.map((field) => (
                                 <div key={field.label} className="flex items-center justify-between px-4 py-2.5 gap-4">
-                                  <span className="text-xs text-gray-500 flex-shrink-0 flex items-center">
+                                  <span className="text-xs text-gray-600 dark:text-gray-500 flex-shrink-0 flex items-center">
                                     {field.label}
                                     {PDF_META_HINTS[field.label] && <ExifHint text={PDF_META_HINTS[field.label]} />}
                                   </span>
@@ -4520,7 +4520,7 @@ function StripMetadataInterface({
                     <div className="text-center py-10">
                       <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
                       <p className="text-gray-900 dark:text-white font-bold mb-1">No metadata found</p>
-                      <p className="text-gray-500 text-sm">This PDF is already clean — no author, dates, or application data.</p>
+                      <p className="text-gray-600 dark:text-gray-500 text-sm">This PDF is already clean — no author, dates, or application data.</p>
                     </div>
                   )}
 
@@ -4536,7 +4536,7 @@ function StripMetadataInterface({
                     </button>
                     <button
                       onClick={reset}
-                      className="sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
+                      className="sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
                     >
                       <RotateCcw className="w-4 h-4" />
                       Try another
@@ -4552,7 +4552,7 @@ function StripMetadataInterface({
                 className="p-14 flex flex-col items-center justify-center text-center">
                 <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: tool.color }} />
                 <p className="text-gray-900 dark:text-white font-semibold">Stripping metadata…</p>
-                <p className="text-gray-500 text-sm mt-1">Processing on server — your file will be ready shortly</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Processing on server — your file will be ready shortly</p>
                 {progress > 0 && progress < 100 && (
                   <div className="mt-4 w-48 h-1.5 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
                     <motion.div className="h-full rounded-full" style={{ background: tool.color }}
@@ -4569,21 +4569,21 @@ function StripMetadataInterface({
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 220, damping: 16 }}
                   className="w-16 h-16 rounded-full bg-green-500/15 flex items-center justify-center mx-auto mb-5">
-                  <CheckCircle className="w-8 h-8 text-green-400" />
+                  <CheckCircle className="w-8 h-8 text-leaf dark:text-green-400" />
                 </motion.div>
                 <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">All clean!</h2>
                 {totalFields > 0 ? (
-                  <p className="text-green-400 text-sm font-semibold mb-1">
+                  <p className="text-leaf dark:text-green-400 text-sm font-semibold mb-1">
                     {totalFields} metadata field{totalFields !== 1 ? 's' : ''} removed
                     {sensitiveCount > 0 && ` (${sensitiveCount} sensitive)`}
                   </p>
                 ) : (
-                  <p className="text-gray-400 text-sm mb-1">No metadata was found — your PDF was already clean.</p>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-1">No metadata was found — your PDF was already clean.</p>
                 )}
                 <p className="text-xs text-gray-600 mb-8 flex items-center justify-center gap-1.5 mt-1">
                   <span>{formatBytes(file.size)}</span>
                   <span className="text-gray-700">→</span>
-                  <span className="text-gray-400">{formatBytes(outputBlob.size)}</span>
+                  <span className="text-gray-600 dark:text-gray-400">{formatBytes(outputBlob.size)}</span>
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a href={outputUrl} download={outputName}
@@ -4593,7 +4593,7 @@ function StripMetadataInterface({
                     Download {outputName}
                   </a>
                   <button onClick={reset}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
                     <RotateCcw className="w-4 h-4" />
                     Process another
                   </button>
@@ -4608,10 +4608,10 @@ function StripMetadataInterface({
                 <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-5">
                   <AlertCircle className="w-8 h-8 text-red-400" />
                 </div>
-                <p className="text-white font-semibold mb-2">Something went wrong</p>
-                <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">{errorMsg || 'Please try with a different file.'}</p>
+                <p className="text-gray-900 dark:text-white font-semibold mb-2">Something went wrong</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mb-6 max-w-sm mx-auto">{errorMsg || 'Please try with a different file.'}</p>
                 <button onClick={reset}
-                  className="px-6 py-3 rounded-xl bg-gray-800 text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors">
+                  className="px-6 py-3 rounded-xl bg-sage dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors">
                   Try again
                 </button>
               </motion.div>
@@ -4668,7 +4668,7 @@ function ExifHint({ text }: { text: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.96 }}
             transition={{ duration: 0.1 }}
-            className="absolute bottom-full left-0 mb-2 w-56 px-3 py-2 bg-gray-800 text-gray-300 text-xs rounded-lg pointer-events-none border border-gray-700 shadow-xl z-50 leading-relaxed"
+            className="absolute bottom-full left-0 mb-2 w-56 px-3 py-2 bg-sage dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-lg pointer-events-none border border-gray-300 dark:border-gray-700 shadow-xl z-50 leading-relaxed"
           >
             {text}
             <div className="absolute top-full left-2.5 border-4 border-transparent border-t-gray-800" />
@@ -4841,7 +4841,7 @@ function StripExifInterface({
           </div>
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white">{tool.name}</h1>
-            <p className="text-gray-500 text-sm mt-0.5">View and remove hidden metadata from your photos</p>
+            <p className="text-gray-600 dark:text-gray-500 text-sm mt-0.5">View and remove hidden metadata from your photos</p>
           </div>
         </motion.div>
 
@@ -4868,7 +4868,7 @@ function StripExifInterface({
                   <p className="text-gray-900 dark:text-white font-bold text-lg mb-1">
                     {isDragActive ? 'Drop image here' : 'Upload an image'}
                   </p>
-                  <p className="text-gray-500 text-sm mb-5">
+                  <p className="text-gray-600 dark:text-gray-500 text-sm mb-5">
                     JPEG, PNG, WebP, TIFF, HEIC — we&apos;ll show all hidden metadata before stripping
                   </p>
                   <span className="px-5 py-2.5 rounded-xl text-white text-sm font-bold"
@@ -4885,7 +4885,7 @@ function StripExifInterface({
                 className="p-14 flex flex-col items-center justify-center text-center">
                 <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: tool.color }} />
                 <p className="text-gray-900 dark:text-white font-semibold">Reading metadata…</p>
-                <p className="text-gray-500 text-sm mt-1">Scanning EXIF, GPS, and camera data</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Scanning EXIF, GPS, and camera data</p>
               </motion.div>
             )}
 
@@ -4900,7 +4900,7 @@ function StripExifInterface({
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-gray-900 dark:text-white font-semibold text-sm truncate">{file.name}</p>
-                    <p className="text-gray-500 text-xs mt-0.5">{formatBytes(file.size)}</p>
+                    <p className="text-gray-600 dark:text-gray-500 text-xs mt-0.5">{formatBytes(file.size)}</p>
                   </div>
                   {totalFields > 0 ? (
                     <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
@@ -4945,8 +4945,8 @@ function StripExifInterface({
                           <div key={section.id} className="rounded-xl border border-gray-100 dark:border-gray-800">
                             {/* Section header */}
                             <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800 rounded-t-xl">
-                              <section.Icon className="w-3.5 h-3.5 text-gray-500" />
-                              <span className="text-xs font-bold uppercase tracking-wide text-gray-500">{section.label}</span>
+                              <section.Icon className="w-3.5 h-3.5 text-gray-600 dark:text-gray-500" />
+                              <span className="text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-500">{section.label}</span>
                               {section.id === 'location' && (
                                 <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-400">HIGH RISK</span>
                               )}
@@ -4955,7 +4955,7 @@ function StripExifInterface({
                             <div className="divide-y divide-gray-100 dark:divide-gray-800/60">
                               {section.fields.map((field) => (
                                 <div key={field.label} className="flex items-center justify-between px-4 py-2.5 gap-4">
-                                  <span className="text-xs text-gray-500 flex-shrink-0 flex items-center">
+                                  <span className="text-xs text-gray-600 dark:text-gray-500 flex-shrink-0 flex items-center">
                                     {field.label}
                                     {EXIF_HINTS[field.label] && <ExifHint text={EXIF_HINTS[field.label]} />}
                                   </span>
@@ -4973,7 +4973,7 @@ function StripExifInterface({
                     <div className="text-center py-10">
                       <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
                       <p className="text-gray-900 dark:text-white font-bold mb-1">No metadata found</p>
-                      <p className="text-gray-500 text-sm">This image is already clean — no EXIF, GPS, or camera data.</p>
+                      <p className="text-gray-600 dark:text-gray-500 text-sm">This image is already clean — no EXIF, GPS, or camera data.</p>
                     </div>
                   )}
 
@@ -4989,7 +4989,7 @@ function StripExifInterface({
                     </button>
                     <button
                       onClick={reset}
-                      className="sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
+                      className="sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors"
                     >
                       <RotateCcw className="w-4 h-4" />
                       Try another
@@ -5005,7 +5005,7 @@ function StripExifInterface({
                 className="p-14 flex flex-col items-center justify-center text-center">
                 <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: tool.color }} />
                 <p className="text-gray-900 dark:text-white font-semibold">Stripping metadata…</p>
-                <p className="text-gray-500 text-sm mt-1">Re-encoding image without any EXIF data</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Re-encoding image without any EXIF data</p>
               </motion.div>
             )}
 
@@ -5016,21 +5016,21 @@ function StripExifInterface({
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 220, damping: 16 }}
                   className="w-16 h-16 rounded-full bg-green-500/15 flex items-center justify-center mx-auto mb-5">
-                  <CheckCircle className="w-8 h-8 text-green-400" />
+                  <CheckCircle className="w-8 h-8 text-leaf dark:text-green-400" />
                 </motion.div>
                 <h2 className="text-gray-900 dark:text-white font-black text-xl mb-2">All clean!</h2>
                 {totalFields > 0 ? (
-                  <p className="text-green-400 text-sm font-semibold mb-1">
+                  <p className="text-leaf dark:text-green-400 text-sm font-semibold mb-1">
                     {totalFields} metadata field{totalFields !== 1 ? 's' : ''} removed
                     {hasGps && ' — including GPS location'}
                   </p>
                 ) : (
-                  <p className="text-gray-400 text-sm mb-1">No metadata was found — your image was already clean.</p>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-1">No metadata was found — your image was already clean.</p>
                 )}
                 <p className="text-xs text-gray-600 mb-8 flex items-center justify-center gap-1.5 mt-1">
                   <span>{formatBytes(file.size)}</span>
                   <span className="text-gray-700">→</span>
-                  <span className="text-gray-400">{formatBytes(outputBlob.size)}</span>
+                  <span className="text-gray-600 dark:text-gray-400">{formatBytes(outputBlob.size)}</span>
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a href={outputUrl} download={outputName}
@@ -5040,7 +5040,7 @@ function StripExifInterface({
                     Download {outputName}
                   </a>
                   <button onClick={reset}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:border-gray-600 text-sm font-semibold transition-colors">
                     <RotateCcw className="w-4 h-4" />
                     Process another
                   </button>
@@ -5055,10 +5055,10 @@ function StripExifInterface({
                 <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-5">
                   <AlertCircle className="w-8 h-8 text-red-400" />
                 </div>
-                <p className="text-white font-semibold mb-2">Something went wrong</p>
-                <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">{errorMsg || 'Please try with a different file.'}</p>
+                <p className="text-gray-900 dark:text-white font-semibold mb-2">Something went wrong</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mb-6 max-w-sm mx-auto">{errorMsg || 'Please try with a different file.'}</p>
                 <button onClick={reset}
-                  className="px-6 py-3 rounded-xl bg-gray-800 text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors">
+                  className="px-6 py-3 rounded-xl bg-sage dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm font-semibold hover:bg-gray-700 transition-colors">
                   Try again
                 </button>
               </motion.div>
@@ -5105,7 +5105,7 @@ function PdfReaderInterface({ tool, category }: { tool: Tool; category: ToolCate
                 <BookOpen className="w-8 h-8 text-red-500" />
               </div>
               <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">PDF Reader</h1>
-              <p className="text-gray-500">Open and read any PDF directly in your browser — no install required.</p>
+              <p className="text-gray-600 dark:text-gray-500">Open and read any PDF directly in your browser — no install required.</p>
             </div>
             <div
               {...getRootProps()}
@@ -5116,11 +5116,11 @@ function PdfReaderInterface({ tool, category }: { tool: Tool; category: ToolCate
               }`}
             >
               <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-400'}`} />
+              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
                 {isDragActive ? 'Drop your PDF here' : 'Drop a PDF or click to browse'}
               </p>
-              <p className="text-xs text-gray-400">Files stay in your browser — nothing is uploaded</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Files stay in your browser — nothing is uploaded</p>
             </div>
           </div>
         </div>
@@ -5289,7 +5289,7 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
                 <PenSquare className="w-8 h-8 text-red-500" />
               </div>
               <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Sign PDF</h1>
-              <p className="text-gray-500">Draw or type your signature and place it anywhere on your PDF.</p>
+              <p className="text-gray-600 dark:text-gray-500">Draw or type your signature and place it anywhere on your PDF.</p>
             </div>
             <div
               {...getRootProps()}
@@ -5298,9 +5298,9 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
               }`}
             >
               <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-400'}`} />
+              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{isDragActive ? 'Drop your PDF here' : 'Drop a PDF or click to browse'}</p>
-              <p className="text-xs text-gray-400">Signing happens in your browser — file is never uploaded</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Signing happens in your browser — file is never uploaded</p>
             </div>
           </div>
         </div>
@@ -5313,7 +5313,7 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Loading PDF…</p>
+          <p className="text-gray-600 dark:text-gray-500 text-sm">Loading PDF…</p>
         </div>
       </div>
     )
@@ -5327,7 +5327,7 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
           <div className="text-center">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Signed!</h2>
-            <p className="text-gray-500 mb-8">Your signature has been applied to the PDF.</p>
+            <p className="text-gray-600 dark:text-gray-500 mb-8">Your signature has been applied to the PDF.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a href={outputUrl} download={outputName}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
@@ -5352,7 +5352,7 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <div className="flex-1 min-w-0">
             <h1 className="text-xl font-black text-gray-900 dark:text-white truncate">{file.name}</h1>
-            <p className="text-xs text-gray-500">{numPages} page{numPages !== 1 ? 's' : ''}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-500">{numPages} page{numPages !== 1 ? 's' : ''}</p>
           </div>
           {placements.length === 0 ? (
             <button
@@ -5386,7 +5386,7 @@ function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCatego
         <div ref={viewerRef} className="space-y-6">
           {pageCanvases.map((src, pageIdx) => (
             <div key={pageIdx}>
-              <p className="text-xs text-gray-400 mb-2 font-medium">Page {pageIdx + 1}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 font-medium">Page {pageIdx + 1}</p>
               <div
                 className={`relative inline-block rounded-lg overflow-hidden shadow-md w-full ${placing ? 'cursor-crosshair' : 'cursor-default'}`}
                 onClick={(e) => handlePageClick(e, pageIdx)}
@@ -5631,7 +5631,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
                 <ClipboardList className="w-8 h-8 text-red-500" />
               </div>
               <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">PDF Form Filler</h1>
-              <p className="text-gray-500">Fill out any interactive PDF form right in your browser.</p>
+              <p className="text-gray-600 dark:text-gray-500">Fill out any interactive PDF form right in your browser.</p>
             </div>
             <div
               {...getRootProps()}
@@ -5640,11 +5640,11 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
               }`}
             >
               <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-400'}`} />
+              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
                 {isDragActive ? 'Drop your PDF here' : 'Drop a PDF form or click to browse'}
               </p>
-              <p className="text-xs text-gray-400">Works with any interactive PDF form (AcroForm)</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Works with any interactive PDF form (AcroForm)</p>
             </div>
           </div>
         </div>
@@ -5658,7 +5658,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Reading form fields…</p>
+          <p className="text-gray-600 dark:text-gray-500 text-sm">Reading form fields…</p>
         </div>
       </div>
     )
@@ -5673,7 +5673,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
           <div className="text-center max-w-sm">
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No fillable fields found</h2>
-            <p className="text-gray-500 text-sm mb-6">
+            <p className="text-gray-600 dark:text-gray-500 text-sm mb-6">
               This PDF doesn&apos;t have interactive form fields. Try using the PDF Editor to add text manually.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -5701,7 +5701,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
           <div className="text-center">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Form Filled!</h2>
-            <p className="text-gray-500 mb-8">Your completed PDF is ready to download.</p>
+            <p className="text-gray-600 dark:text-gray-500 mb-8">Your completed PDF is ready to download.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a href={outputUrl} download={outputName}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
@@ -5729,11 +5729,11 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{file.name}</p>
-          <p className="text-xs text-gray-500">{fields.length} fillable field{fields.length !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-500">{fields.length} fillable field{fields.length !== 1 ? 's' : ''}</p>
         </div>
         <button
           onClick={resetAll}
-          className="hidden sm:block text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors px-2 py-1 rounded"
+          className="hidden sm:block text-xs text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors px-2 py-1 rounded"
         >
           Change file
         </button>
@@ -5758,13 +5758,13 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
           className="w-full lg:w-[360px] xl:w-[420px] flex-shrink-0 overflow-y-auto bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800"
         >
           <div className="p-5 space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-600 select-none">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-gray-600 select-none">
               Fields — {fields.length} total
             </p>
             {fields.map((field) => (
               <div key={field.name}>
                 <label
-                  className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 truncate"
+                  className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 truncate"
                   title={field.name}
                 >
                   {field.name}
@@ -5800,7 +5800,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
                   </select>
                 )}
                 {field.type === 'unknown' && (
-                  <p className="text-xs text-gray-400 italic">Unsupported field type</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 italic">Unsupported field type</p>
                 )}
               </div>
             ))}
@@ -5814,7 +5814,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
           className="hidden lg:block flex-1 overflow-y-auto bg-gray-100 dark:bg-[#111]"
         >
           {pageImages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
+            <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-600 dark:text-gray-400">
               <Loader2 className="w-6 h-6 animate-spin" />
               <p className="text-xs">Rendering preview…</p>
             </div>
@@ -6051,7 +6051,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
                 <EyeOff className="w-8 h-8 text-red-500" />
               </div>
               <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Redact PDF</h1>
-              <p className="text-gray-500">Draw black boxes over sensitive content to permanently remove it.</p>
+              <p className="text-gray-600 dark:text-gray-500">Draw black boxes over sensitive content to permanently remove it.</p>
             </div>
             <div
               {...getRootProps()}
@@ -6060,9 +6060,9 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
               }`}
             >
               <input {...getInputProps()} />
-              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-400'}`} />
+              <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragActive ? 'text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{isDragActive ? 'Drop your PDF here' : 'Drop a PDF or click to browse'}</p>
-              <p className="text-xs text-gray-400">Redaction is permanent — the original content is replaced with solid black</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Redaction is permanent — the original content is replaced with solid black</p>
             </div>
           </div>
         </div>
@@ -6075,7 +6075,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Loading PDF…</p>
+          <p className="text-gray-600 dark:text-gray-500 text-sm">Loading PDF…</p>
         </div>
       </div>
     )
@@ -6089,7 +6089,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
           <div className="text-center">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Redacted!</h2>
-            <p className="text-gray-500 mb-8">Sensitive areas have been permanently removed from the document.</p>
+            <p className="text-gray-600 dark:text-gray-500 mb-8">Sensitive areas have been permanently removed from the document.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a href={outputUrl} download={outputName}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors">
@@ -6113,11 +6113,11 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
         <div className="flex flex-wrap items-center gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <h1 className="text-xl font-black text-gray-900 dark:text-white truncate">{file.name}</h1>
-            <p className="text-xs text-gray-500">{numPages} page{numPages !== 1 ? 's' : ''} · {boxes.length} redaction{boxes.length !== 1 ? 's' : ''}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-500">{numPages} page{numPages !== 1 ? 's' : ''} · {boxes.length} redaction{boxes.length !== 1 ? 's' : ''}</p>
           </div>
           {boxes.length > 0 && (
             <button onClick={() => setBoxes([])}
-              className="text-xs text-gray-400 hover:text-red-500 transition-colors">
+              className="text-xs text-gray-600 dark:text-gray-400 hover:text-red-500 transition-colors">
               Clear all
             </button>
           )}
@@ -6135,7 +6135,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
         <div className="space-y-6">
           {pageImages.map((src, pageIdx) => (
             <div key={pageIdx}>
-              <p className="text-xs text-gray-400 mb-2 font-medium">Page {pageIdx + 1}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 font-medium">Page {pageIdx + 1}</p>
               <div
                 className="relative inline-block w-full rounded-lg overflow-hidden shadow-md cursor-crosshair select-none"
                 onPointerDown={e => startDraw(e, pageIdx)}
@@ -6206,7 +6206,7 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
             <RefreshCw className="w-8 h-8 text-red-500" />
           </div>
           <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-3">PDF Converter</h1>
-          <p className="text-gray-500 max-w-lg mx-auto">Choose a conversion to get started. All conversions run privately in your browser.</p>
+          <p className="text-gray-600 dark:text-gray-500 max-w-lg mx-auto">Choose a conversion to get started. All conversions run privately in your browser.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -6222,9 +6222,9 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-gray-900 dark:text-white text-sm">{conv.label}</p>
-                <p className="text-xs text-gray-500 truncate">{conv.desc}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-500 truncate">{conv.desc}</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-300 dark:text-gray-700 group-hover:text-gray-500 dark:group-hover:text-gray-400 transition-colors flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gray-700 dark:text-gray-300 dark:text-gray-700 group-hover:text-gray-500 dark:group-hover:text-gray-400 transition-colors flex-shrink-0" />
             </Link>
           ))}
         </div>

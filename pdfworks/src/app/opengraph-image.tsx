@@ -24,7 +24,7 @@ export default function OgImage() {
           style={{
             width: '80px',
             height: '6px',
-            backgroundColor: '#e74c3c',
+            backgroundColor: '#2F7A52',
             borderRadius: '3px',
             marginBottom: '40px',
           }}
@@ -35,7 +35,7 @@ export default function OgImage() {
           style={{
             fontSize: '40px',
             fontWeight: 700,
-            color: '#e74c3c',
+            color: '#2F7A52',
             letterSpacing: '-0.5px',
             marginBottom: '24px',
           }}

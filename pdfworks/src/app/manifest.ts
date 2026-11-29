@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Convert, compress, merge, split, edit, sign, and secure PDFs — plus image and document tools. 100% free. No account needed.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#030712',
-    theme_color: '#e74c3c',
+    background_color: '#F3F6EF',
+    theme_color: '#1F4D36',
     icons: [
       { src: '/icon.svg',   sizes: 'any',     type: 'image/svg+xml' },
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

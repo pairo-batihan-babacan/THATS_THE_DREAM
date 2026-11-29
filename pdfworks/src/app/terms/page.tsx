@@ -21,10 +21,10 @@ export default function TermsPage() {
   const body = readHtml('terms')
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div className="max-w-3xl mx-auto px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-500"
+        className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400"
       >
         <Link href="/" className="hover:text-purple-600 dark:hover:text-purple-400">
           Home
@@ -33,11 +33,11 @@ export default function TermsPage() {
         <span className="text-gray-700 dark:text-gray-300">Terms of Service</span>
       </nav>
 
-      <h1 className="mt-6 text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+      <h1 className="mt-8 font-display font-light text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-[-0.03em] text-gray-900 dark:text-gray-50">
         Terms of Service
       </h1>
 
-      <hr className="my-7 border-gray-200 dark:border-gray-800" />
+      <hr className="my-12 border-gray-300 dark:border-gray-700" />
 
       <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
     </div>
