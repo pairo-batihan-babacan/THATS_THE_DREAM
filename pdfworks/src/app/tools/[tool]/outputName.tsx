@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Pencil } from 'lucide-react'
 
 /** Splits "report_processed.pdf" into { base: "report_processed", ext: "pdf" }. */
@@ -38,8 +38,8 @@ interface Props {
 }
 
 /**
- * A quiet "Save as  name .pdf" line. The default name is shown as a placeholder, so nothing
- * has to be filled in; clicking it selects the text and typing replaces it.
+ * A quiet "Save as  name .pdf" line. The default name is shown as real text; nothing has to be
+ * done, and clicking it simply puts the cursor in the existing name so it can be edited.
  */
 export function OutputNameField({ defaultName, value, onChange, compact = false, className = '' }: Props) {
   const { base: defBase, ext } = splitExt(defaultName)
@@ -50,7 +50,13 @@ export function OutputNameField({ defaultName, value, onChange, compact = false,
   // Leaving the screen (e.g. "Process another") forgets the custom name
   useEffect(() => () => onChangeRef.current(''), [])
 
-  const shown = value || defBase
+  // null = untouched, so the field follows the tool's default name
+  const [draft, setDraft] = useState<string | null>(value || null)
+  const shown = draft ?? defBase
+  const update = (v: string | null) => {
+    setDraft(v)
+    onChange(v ?? '')
+  }
 
   return (
     <div className={`${compact ? '' : 'flex justify-center mb-5'} ${className}`}>
@@ -64,23 +70,23 @@ export function OutputNameField({ defaultName, value, onChange, compact = false,
           className="relative inline-flex items-baseline min-w-[6ch] max-w-[min(62vw,28rem)] border-b border-dashed border-gray-400 dark:border-gray-600 group-hover:border-forest dark:group-hover:border-mint group-focus-within:border-solid group-focus-within:border-forest dark:group-focus-within:border-mint transition-colors duration-200"
         >
           {/* invisible mirror so the field grows and shrinks with its text */}
-          <span aria-hidden className="invisible whitespace-pre px-0.5 font-medium">{shown}</span>
+          <span aria-hidden className="invisible whitespace-pre px-0.5 font-medium">{shown || defBase}</span>
           <input
             ref={inputRef}
             type="text"
-            value={value}
+            value={shown}
             placeholder={defBase}
             aria-label="Name of the downloaded file"
             maxLength={120}
             spellCheck={false}
             autoComplete="off"
-            onChange={(e) => onChange(e.target.value.replace(FORBIDDEN, ''))}
-            onFocus={(e) => { if (!value) e.currentTarget.select() }}
+            onChange={(e) => update(e.target.value.replace(FORBIDDEN, ''))}
+            onBlur={() => { if (!(draft ?? '').trim()) update(null) }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') e.currentTarget.blur()
-              if (e.key === 'Escape') { onChange(''); e.currentTarget.blur() }
+              if (e.key === 'Escape') { update(null); e.currentTarget.blur() }
             }}
-            className="absolute inset-0 w-full bg-transparent px-0.5 font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-800 dark:placeholder:text-gray-200 outline-none truncate"
+            className="absolute inset-0 w-full bg-transparent px-0.5 font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-500 outline-none truncate"
           />
         </span>
         {ext && <span className="shrink-0 -ml-1.5 text-gray-500 dark:text-gray-500">.{ext}</span>}
