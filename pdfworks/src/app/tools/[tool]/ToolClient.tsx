@@ -1984,7 +1984,7 @@ async function generatePdfThumb(file: File): Promise<{ thumb: string; pages: num
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   const buf = await file.arrayBuffer()
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
+  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
   const page = await doc.getPage(1)
   const viewport = page.getViewport({ scale: 0.4 })
   const canvas = document.createElement('canvas')
@@ -2442,7 +2442,7 @@ async function loadAllPageThumbs(
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   const buf = await file.arrayBuffer()
-  const doc = await pdfjsLib.getDocument({ data: buf }).promise
+  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise
   const pages: OrgPage[] = []
   for (let i = 0; i < doc.numPages; i++) {
     const page = await doc.getPage(i + 1)
@@ -5366,7 +5366,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
       const pdfjsLib = await import('pdfjs-dist')
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
-      const pdfJs = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
+      const pdfJs = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
       const imgs: string[] = []
       const widgets: FieldWidget[] = []
 
@@ -5740,7 +5740,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
       const pdfjsLib = await import('pdfjs-dist')
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
       const buf = await files[0].arrayBuffer()
-      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
+      const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
       setNumPages(doc.numPages)
       const imgs: string[] = []
       for (let i = 1; i <= doc.numPages; i++) {
@@ -5824,7 +5824,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
       const interBytes = await interDoc.save()
 
       // Step 2: Render each redacted page as a high-res JPEG via PDF.js (text is destroyed)
-      const pdfJsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(interBytes) }).promise
+      const pdfJsDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(interBytes) }).promise
       const pageImageMap = new Map<number, string>()
       for (const pageIdx of redactedPageIndexes) {
         const pdfJsPage = await pdfJsDoc.getPage(pageIdx + 1)

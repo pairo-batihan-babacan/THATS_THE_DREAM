@@ -23,7 +23,7 @@ async function openPdfJs(file: File) {
   const data = new Uint8Array(await file.arrayBuffer())
   let doc
   try {
-    doc = await pdfjsLib.getDocument({ data }).promise
+    doc = await pdfjsLib.getDocument({ isEvalSupported: false, data }).promise
   } catch (e) {
     if ((e as { name?: string }).name === 'PasswordException') {
       throw new Error('This PDF is password-protected. Unlock it first with the Unlock PDF tool.')
@@ -619,7 +619,7 @@ export async function unlockPdf(file: File, password: string, onProgress: Progre
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   try {
-    const probe = await pdfjsLib.getDocument({ data: input.slice(), password }).promise
+    const probe = await pdfjsLib.getDocument({ isEvalSupported: false, data: input.slice(), password }).promise
     await probe.destroy()
   } catch (e) {
     const err = e as { name?: string; code?: number }

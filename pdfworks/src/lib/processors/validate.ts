@@ -45,7 +45,7 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
   // Read through a temporary blob URL so a big file is not copied into the JS heap just to count pages
   const url = URL.createObjectURL(file)
   try {
-    doc = await pdfjs.getDocument({ url, disableAutoFetch: true }).promise
+    doc = await pdfjs.getDocument({ isEvalSupported: false, url, disableAutoFetch: true }).promise
     const pages = doc.numPages
     if (!pages) throw new UserFacingError(`"${file.name}" has no pages.`)
     return pages

@@ -122,7 +122,7 @@ export async function compressPdf(
 
     onProgress(22, 'Scanning page dimensions…')
     try {
-      const srcDoc   = await pdfjsLib.getDocument({ data: new Uint8Array(originalBuffer) }).promise
+      const srcDoc   = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(originalBuffer) }).promise
       const numPages = srcDoc.numPages
       const outDoc   = await PDFDocument.create()
 
@@ -320,7 +320,7 @@ export async function pdfToPptx(file: File, onProgress: ProgressFn): Promise<Blo
   pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
   const buf = new Uint8Array(await file.arrayBuffer())
-  const doc = await pdfjsLib.getDocument({ data: buf }).promise
+  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise
   const numPages = doc.numPages
   if (numPages > 200) throw new Error('This PDF has more than 200 pages — please split it first.')
 

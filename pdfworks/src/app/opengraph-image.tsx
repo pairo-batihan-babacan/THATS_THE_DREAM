@@ -55,6 +55,11 @@ export default function OgImage() {
         </div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      // The picture never changes between deploys, so let the CDN keep it instead of redrawing it.
+      headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400' },
+    },
   )
 }

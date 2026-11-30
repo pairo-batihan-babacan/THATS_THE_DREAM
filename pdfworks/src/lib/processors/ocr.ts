@@ -38,7 +38,7 @@ export async function ocrPdf(file: File, onProgress: ProgressFn): Promise<Blob> 
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
-  const pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
+  const pdfDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(await file.arrayBuffer()) }).promise
   const numPages = pdfDoc.numPages
 
   let currentPage = 1

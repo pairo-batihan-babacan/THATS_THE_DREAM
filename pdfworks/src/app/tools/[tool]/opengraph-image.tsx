@@ -7,8 +7,15 @@ export const contentType = 'image/png'
 
 export default async function OgImage({ params }: { params: { tool: string } }) {
   const tool = getToolById(params.tool)
-  const name = tool?.name ?? 'PDF Tool'
-  const description = tool?.description ?? 'Free online file tool'
+  // Unknown addresses get a cheap 404, so nobody can make the server draw images for made-up URLs.
+  if (!tool) {
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' },
+    })
+  }
+  const name = tool.name
+  const description = tool.description
 
   return new ImageResponse(
     (
@@ -81,6 +88,10 @@ export default async function OgImage({ params }: { params: { tool: string } }) 
         </div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400' },
+    },
   )
 }

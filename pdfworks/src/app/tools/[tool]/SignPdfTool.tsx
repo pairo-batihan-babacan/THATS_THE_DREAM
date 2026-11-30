@@ -89,7 +89,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
       const pdfjsLib = await import('pdfjs-dist')
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
       const buf = await files[0].arrayBuffer()
-      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
+      const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
       const out: PageImg[] = []
       setLoadInfo({ done: 0, total: doc.numPages })
       for (let i = 1; i <= doc.numPages; i++) {
