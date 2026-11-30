@@ -23,7 +23,7 @@ const sections = [
   },
   {
     icon: Eye,
-    title: 'No tracking or selling',
+    title: 'No selling, no profiles',
     body: `We do not sell, share or rent any data, we do not create accounts or user profiles, and we run no analytics of our own. Our advertising partner, Google AdSense, may collect information about your visit under its own privacy policy.`,
   },
   {

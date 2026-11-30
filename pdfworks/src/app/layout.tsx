@@ -12,7 +12,7 @@ const display = Newsreader({ subsets: ['latin'], variable: '--font-display', dis
 export const metadata: Metadata = {
   metadataBase: new URL('https://pdfworks.io'),
   title: {
-    default: 'PDFworks.io — Free PDF & File Tools. No Signup. No Tracking.',
+    default: 'PDFworks.io — Free PDF & File Tools. No Signup. Files Stay on Your Device.',
     template: '%s | PDFworks.io',
   },
   description:
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     'privacy',
   ],
   openGraph: {
-    title: 'PDFworks.io — Free PDF & File Tools. No Signup. No Tracking.',
+    title: 'PDFworks.io — Free PDF & File Tools. No Signup. Files Stay on Your Device.',
     description:
       'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, and documents — completely free.',
     type: 'website',
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PDFworks.io — Free PDF & File Tools. No Signup. No Tracking.',
+    title: 'PDFworks.io — Free PDF & File Tools. No Signup. Files Stay on Your Device.',
     description:
       'Powerful file tools that respect your privacy. Convert, compress, and edit PDFs, images, and documents — completely free.',
     site: '@pdfworksio',
@@ -71,7 +71,7 @@ const jsonLd = {
       '@id': 'https://pdfworks.io/#website',
       url: 'https://pdfworks.io',
       name: 'PDFworks.io',
-      description: 'Free PDF & file tools. No signup. No tracking.',
+      description: 'Free PDF & file tools. No signup. Files stay on your device.',
       potentialAction: {
         '@type': 'SearchAction',
         target: { '@type': 'EntryPoint', urlTemplate: 'https://pdfworks.io/tools?q={search_term_string}' },

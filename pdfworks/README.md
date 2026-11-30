@@ -1,6 +1,6 @@
 # PDFworks.io
 
-**Free PDF tools for everyone. No accounts. No tracking. No premium.**
+**Free PDF tools for everyone. No accounts. No uploads. No premium.**
 
 PDFworks is a fully free, privacy-first web application that lets anyone compress, merge, split, convert, edit, and process PDFs, images, and documents — directly in the browser, with no sign-up required and no data ever sold.
 
@@ -8,7 +8,7 @@ PDFworks is a fully free, privacy-first web application that lets anyone compres
 
 ## What is PDFworks?
 
-Most online file tools make you create an account, accept aggressive tracking cookies, and eventually hit a paywall before you can do anything useful. PDFworks was built as the antidote to that.
+Most online file tools make you create an account, hand over your files, and eventually hit a paywall before you can do anything useful. PDFworks was built as the antidote to that.
 
 It is a suite of 36 tools covering PDFs, images, and documents. Every single tool is free. No feature is hidden behind a premium tier. No email is required. Files never leave your device. Many operations run entirely in your browser using WebAssembly, meaning your files never even leave your device.
 
@@ -22,7 +22,7 @@ We keep the lights on with small, clearly labeled, non-intrusive advertising. Th
 |---|---|---|
 | Price | Free forever | $12–20/month for full access |
 | Account required | No | Yes |
-| Tracking & analytics | None | Extensive |
+| Analytics of our own | None | Extensive |
 | File storage | Never uploaded — runs in your browser | Stored indefinitely |
 | Premium tier | Does not exist | Required for most features |
 | Ads | Minimal, non-intrusive | Aggressive pop-ups and upsells |
@@ -57,7 +57,7 @@ OCR: Image to Text, CSV to JSON, Markdown Editor.
 PDFworks was designed from the ground up with privacy as the default, not an afterthought.
 
 - **Zero accounts.** No sign-up, no email address, no user profile — ever. Open the site and start working.
-- **No tracking cookies.** No analytics fingerprinting, no third-party trackers, no session surveillance.
+- **No analytics of our own.** The only third party is Google AdSense, which serves the ads and may use cookies under its own policy.
 - **Nothing is uploaded.** Every tool runs in your browser (JavaScript + WebAssembly), so there is no server-side file processing at all.
 - **No data sold.** We have no user database because we do not want one.
 

@@ -51,7 +51,7 @@ export default function OgImage() {
             fontWeight: 400,
           }}
         >
-          No signup · No tracking · Files never leave your device
+          No signup · No uploads · Files never leave your device
         </div>
       </div>
     ),

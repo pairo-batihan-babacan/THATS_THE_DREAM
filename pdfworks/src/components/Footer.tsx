@@ -20,7 +20,7 @@ const quickLinks = [
 
 const privacyPoints = [
   'No account required',
-  'No tracking cookies',
+  'No file uploads',
   'Files never leave your device',
   '100% free forever',
 ]
@@ -36,7 +36,7 @@ export default function Footer() {
               <span className="font-display text-3xl text-gray-900 dark:text-gray-50">PDFworks</span>
             </Link>
             <p className="text-base leading-8 max-w-sm">
-              Free tools for your documents. No accounts, no tracking, and your files never leave
+              Free tools for your documents. No accounts, no uploads, and your files never leave
               your device.
             </p>
           </div>
