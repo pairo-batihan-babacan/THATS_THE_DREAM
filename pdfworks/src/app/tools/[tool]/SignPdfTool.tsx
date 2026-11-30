@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { OutputNameField, resolveOutputName } from './outputName'
-import { useDropzone } from 'react-dropzone'
+import { useToolDropzone } from './useToolDropzone'
 import {
   Upload, Loader2, CheckCircle, Download, Pen, Plus, Copy, Trash2, ArrowLeft,
 } from 'lucide-react'
@@ -52,6 +52,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
   const [outputUrl, setOutputUrl] = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [outputName, setOutputName] = useState('')
   const [customName, setCustomName] = useState('')
   const finalName = resolveOutputName(customName, outputName)
@@ -85,7 +86,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
     setDone(false)
     try {
       const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
       const buf = await files[0].arrayBuffer()
       const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       const out: PageImg[] = []
@@ -108,7 +109,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
     setLoading(false)
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     accept: { 'application/pdf': ['.pdf'] },
     maxFiles: 1,
     onDrop,

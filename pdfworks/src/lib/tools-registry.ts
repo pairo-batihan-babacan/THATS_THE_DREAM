@@ -14,7 +14,7 @@ export const tools: Tool[] = [
   {
     id: 'compress-pdf',
     name: 'Compress PDF',
-    description: 'Reduce PDF file size without losing quality',
+    description: 'Make your PDF smaller, and choose how much quality to trade',
     category: 'pdf',
     icon: 'FileArchive',
     color: '#256243',
@@ -24,7 +24,7 @@ export const tools: Tool[] = [
   {
     id: 'pdf-converter',
     name: 'PDF Converter',
-    description: 'Convert Word, PowerPoint, and Excel to and from PDF',
+    description: 'Convert PDF to Word, Excel, PowerPoint and images, or Word, Excel and more to PDF',
     category: 'pdf',
     icon: 'RefreshCw',
     color: '#256243',
@@ -34,7 +34,7 @@ export const tools: Tool[] = [
   {
     id: 'pdf-ocr',
     name: 'PDF OCR',
-    description: 'Make text in scanned documents searchable',
+    description: 'Read scanned PDFs and save their text as a .txt file',
     category: 'pdf',
     icon: 'ScanSearch',
     color: '#256243',
@@ -54,7 +54,7 @@ export const tools: Tool[] = [
   {
     id: 'split-pdf',
     name: 'Split PDF',
-    description: 'Extract pages from your PDF as separate files',
+    description: 'Split a PDF into single pages, or pick just the pages you want',
     category: 'pdf',
     icon: 'Scissors',
     color: '#256243',
@@ -94,7 +94,7 @@ export const tools: Tool[] = [
   {
     id: 'organize-pdf',
     name: 'Organize PDF',
-    description: 'Rearrange, delete, add pages and rotate your PDFs',
+    description: 'Rearrange, delete and rotate the pages of your PDF',
     category: 'pdf',
     icon: 'LayoutDashboard',
     color: '#256243',
@@ -256,7 +256,7 @@ export const tools: Tool[] = [
   {
     id: 'jpg-to-pdf',
     name: 'JPG to PDF',
-    description: 'Transform images (JPG, PNG, BMP, GIF, TIFF) to PDF',
+    description: 'Turn images (JPG, PNG, WebP, GIF, BMP) into a PDF',
     category: 'convert',
     icon: 'ImagePlus',
     color: '#256243',
@@ -266,7 +266,7 @@ export const tools: Tool[] = [
   {
     id: 'html-to-pdf',
     name: 'HTML to PDF',
-    description: 'Convert web pages to PDF documents',
+    description: 'Convert HTML files to PDF documents',
     category: 'convert',
     icon: 'Globe',
     color: '#256243',
@@ -328,7 +328,7 @@ export const tools: Tool[] = [
   {
     id: 'image-convert',
     name: 'Image Converter',
-    description: 'Convert between PNG, JPG, WebP, BMP, GIF',
+    description: 'Convert images to JPG, PNG, WebP or BMP',
     category: 'image',
     icon: 'ArrowLeftRight',
     color: '#256243',
@@ -360,7 +360,7 @@ export const tools: Tool[] = [
   {
     id: 'csv-to-json',
     name: 'CSV to JSON',
-    description: 'Convert between CSV and JSON formats',
+    description: 'Convert CSV files to JSON',
     category: 'document',
     icon: 'Braces',
     color: '#256243',

@@ -6,10 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "predev": "node scripts/sync-assets.mjs",
+    "prebuild": "node scripts/sync-assets.mjs"
   },
   "dependencies": {
     "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "@tesseract.js-data/eng": "^1.0.0",
     "docx": "^9.16.1",
     "dompurify": "^3.5.0",
     "exifr": "^7.1.3",

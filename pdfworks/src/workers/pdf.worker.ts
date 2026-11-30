@@ -3,6 +3,7 @@
  * Web Worker — runs all pdf-lib operations off the main thread.
  * Spawned via: new Worker(new URL('../workers/pdf.worker.ts', import.meta.url))
  */
+import { removeDanglingAnnots, flattenAnnotations } from '../lib/processors/flatten'
 import { PDFDocument, degrees, StandardFonts, rgb } from 'pdf-lib'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -303,12 +304,16 @@ async function doFlatten(id: string, buffer: ArrayBuffer): Promise<ArrayBuffer> 
   progress(id, 5, 'Loading PDF…')
   const doc = await PDFDocument.load(buffer)
   const form = doc.getForm()
-  progress(id, 50, 'Flattening form fields and annotations…')
+  progress(id, 40, 'Flattening form fields…')
   try {
     form.flatten()
   } catch {
-    // PDF may not have a form — that's fine, just re-save it
+    // PDF may not have a form — that's fine, carry on with the annotations
   }
+  removeDanglingAnnots(doc)
+  progress(id, 65, 'Flattening annotations…')
+  flattenAnnotations(doc)
+  removeDanglingAnnots(doc)
   progress(id, 93, 'Saving…')
   const bytes = await doc.save()
   return bytes.buffer as ArrayBuffer

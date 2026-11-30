@@ -3,7 +3,8 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useDropzone, type Accept } from 'react-dropzone'
+import { type Accept } from 'react-dropzone'
+import { useToolDropzone, RejectToast } from './useToolDropzone'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Upload, X, CheckCircle, Download, AlertCircle, Clock,
@@ -20,6 +21,9 @@ import { getToolSeo } from '@/lib/seo-data'
 
 import SignPdfTool from './SignPdfTool'
 import { OutputNameField, resolveOutputName } from './outputName'
+import { validateInputs, friendlyError } from '@/lib/processors/validate'
+import { removeDanglingAnnots } from '@/lib/processors/flatten'
+import { WorkEstimate, ProcessingTime, adviceFor } from './workEstimate'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -47,7 +51,6 @@ const IMAGE_ACCEPT: Accept = {
   'image/webp': ['.webp'],
   'image/gif': ['.gif'],
   'image/bmp': ['.bmp'],
-  'image/tiff': ['.tiff', '.tif'],
 }
 
 function getAccept(tool: Tool): Accept {
@@ -440,10 +443,17 @@ function ToolOptions({
 
   if (toolId === 'compress-pdf') {
     return (
-      <QualityButtons
-        value={options.compressionLevel}
-        onChange={(lvl) => onChange({ compressionLevel: lvl })}
-      />
+      <div>
+        <QualityButtons
+          value={options.compressionLevel}
+          onChange={(lvl) => onChange({ compressionLevel: lvl })}
+        />
+        <p className="mt-3 text-xs leading-5 text-gray-600 dark:text-gray-400">
+          {options.compressionLevel === 'high'
+            ? 'High keeps your text and images as they are and only tidies the file structure.'
+            : 'Low and Medium can turn pages into compressed pictures when that saves space. The file gets smaller, but the text on those pages can no longer be selected or searched. Choose High to keep it.'}
+        </p>
+      </div>
     )
   }
 
@@ -609,7 +619,7 @@ function getHowToSteps(tool: Tool): { title: string; description: string }[] {
   const steps = [
     {
       title: `Upload your ${fileType}`,
-      description: `Drag and drop your ${fileType} onto the upload area, or click to browse. Your file is encrypted in transit and never shared.`,
+      description: `Drag and drop your ${fileType} onto the page, or click to browse. It stays on your device and is never uploaded.`,
     },
     {
       title: 'Configure options',
@@ -786,6 +796,21 @@ function MarkdownEditorTool({
   const [content, setContent] = useState(MARKDOWN_PLACEHOLDER)
   const [tab, setTab] = useState<'write' | 'preview'>('write')
   const [copied, setCopied] = useState(false)
+  const [previewHtml, setPreviewHtml] = useState('')
+  const [pdfBusy, setPdfBusy] = useState<number | null>(null)
+  const [pdfError, setPdfError] = useState('')
+
+  // Render the Markdown (and make it safe) whenever the preview is open
+  useEffect(() => {
+    if (tab !== 'preview') return
+    let cancelled = false
+    ;(async () => {
+      const [{ marked }, DOMPurify] = await Promise.all([import('marked'), import('dompurify').then((m) => m.default)])
+      const raw = await marked.parse(content, { gfm: true })
+      if (!cancelled) setPreviewHtml(DOMPurify.sanitize(raw, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'style', 'link', 'meta'], FORBID_ATTR: ['onerror', 'onload', 'onclick'] }))
+    })()
+    return () => { cancelled = true }
+  }, [tab, content])
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
   const charCount = content.length
@@ -806,6 +831,25 @@ function MarkdownEditorTool({
     a.click()
     URL.revokeObjectURL(url)
   }, [content, customName])
+
+  const exportPdf = useCallback(async () => {
+    if (!content.trim() || pdfBusy !== null) return
+    setPdfError('')
+    setPdfBusy(0)
+    try {
+      const { markdownFileToPdf } = await import('@/lib/processors/convert')
+      const blob = await markdownFileToPdf(new File([content], 'document.md', { type: 'text/markdown' }), (pct) => setPdfBusy(Math.round(pct)))
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = resolveOutputName(customName.replace(/\.(md|markdown|pdf)$/i, ''), 'document.pdf')
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (err) {
+      setPdfError(friendlyError(err))
+    }
+    setPdfBusy(null)
+  }, [content, customName, pdfBusy])
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -884,16 +928,19 @@ function MarkdownEditorTool({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="p-6 text-gray-600 dark:text-gray-400 text-sm leading-relaxed min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
-                style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'inherit' }}
+                className="p-6 text-gray-800 dark:text-gray-300 text-sm leading-relaxed min-h-[300px] sm:min-h-[400px] md:min-h-[480px]"
               >
-                {content || <span className="text-gray-700 italic">Nothing to preview yet.</span>}
+                {content.trim()
+                  ? <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                  : <span className="text-gray-700 italic">Nothing to preview yet.</span>}
               </motion.div>
             )}
           </AnimatePresence>
 
+          {pdfError && <p role="alert" className="px-4 pb-3 text-xs text-red-600 dark:text-red-400">{pdfError}</p>}
+
           {/* Footer toolbar */}
-          <div className="flex items-center gap-3 px-4 py-3 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-t border-gray-200 dark:border-gray-800">
             <button
               onClick={copyMarkdown}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sage dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors"
@@ -907,6 +954,14 @@ function MarkdownEditorTool({
             >
               <Download className="w-3.5 h-3.5" />
               Download .md
+            </button>
+            <button
+              onClick={exportPdf}
+              disabled={!content.trim() || pdfBusy !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sage dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-xs font-semibold transition-colors disabled:opacity-50"
+            >
+              {pdfBusy !== null ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+              {pdfBusy !== null ? `Creating PDF… ${pdfBusy}%` : 'Export PDF'}
             </button>
             <OutputNameField compact defaultName="document.md" value={customName} onChange={setCustomName} />
             <button
@@ -953,7 +1008,7 @@ function BatchModePanel({
   const allDone    = items.length > 0 && items.every(i => i.status === 'done' || i.status === 'error')
   const anyDone    = items.some(i => i.status === 'done')
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop: (files: File[]) => {
       setItems(prev => [
         ...prev,
@@ -1198,6 +1253,7 @@ function FileToolInterface({
   const [options, setOptions]   = useState<OptionsState>(() => getDefaultOptions())
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null)
   const [outputUrl, setOutputUrl]   = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [outputExt, setOutputExt]   = useState('')
   const [errorMsg, setErrorMsg]     = useState('')
   const [ocrText, setOcrText]         = useState<string | null>(null)
@@ -1220,7 +1276,7 @@ function FileToolInterface({
     setProgress(0)
   }, [allowMultiple])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop,
     accept,
     maxFiles: allowMultiple ? 20 : 1,
@@ -1254,6 +1310,7 @@ function FileToolInterface({
     // ── CONVERSION TOOLS — all run in the browser (lib/processors/convert.ts) ──
     if (CONVERT_TOOLS.has(tool.id)) {
       try {
+        await validateInputs(tool.id, files)
         const blob = await runConvertTool(tool.id, files, options, onProgress)
         const ext = extFromMime(blob.type)
         const url = URL.createObjectURL(blob)
@@ -1263,31 +1320,23 @@ function FileToolInterface({
         setProgress(100)
         setTimeout(() => setStage('done'), 250)
       } catch (err) {
-        setErrorMsg((err as Error).message || 'Server processing failed.')
+        setErrorMsg(friendlyError(err))
         setStage('error')
       }
       return
     }
 
-    // ── If this tool is not yet fully implemented, run a demo simulation ──
+    // A tool without a real implementation must say so, never pretend to finish.
     if (!REAL_TOOLS.has(tool.id)) {
-      let p = 0
-      progressInterval.current = setInterval(() => {
-        p += Math.random() * 12 + 5
-        if (p >= 90) {
-          clearInterval(progressInterval.current!)
-          setProgress(100)
-          setTimeout(() => setStage('done'), 350)
-          return
-        }
-        setProgress(Math.min(p, 90))
-      }, 320)
+      setErrorMsg('This tool is not available yet.')
+      setStage('error')
       return
     }
 
     // ── Real client-side processing (pdf-lib / WebAssembly) ───────────────
     try {
       let blob: Blob
+      await validateInputs(tool.id, files)
 
       switch (tool.id) {
         // ── PDF ────────────────────────────────────────────────────────────
@@ -1398,7 +1447,7 @@ function FileToolInterface({
       }
       setTimeout(() => setStage('done'), 250)
     } catch (err) {
-      setErrorMsg((err as Error).message || 'An unexpected error occurred.')
+      setErrorMsg(friendlyError(err))
       setStage('error')
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1429,6 +1478,21 @@ function FileToolInterface({
       : 'output.' + resolvedExt
   const [customName, setCustomName] = useState('')
   const outputName = resolveOutputName(customName, defaultOutputName)
+
+  // Page count of the chosen PDF (cheap: reads the page tree only), for time estimates and limits
+  const [pdfPages, setPdfPages] = useState<number | undefined>(undefined)
+  const pdfInput = accept === PDF_ACCEPT
+  useEffect(() => {
+    setPdfPages(undefined)
+    if (!pdfInput || !files[0]) return
+    let cancelled = false
+    import('@/lib/processors/validate')
+      .then((m) => m.validatePdfFile(files[0], { allowEncrypted: true }))
+      .then((n) => { if (!cancelled && n > 0) setPdfPages(n) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [files, pdfInput])
+  const advice = adviceFor(tool.id, files, pdfPages)
 
   const howToSteps = getHowToSteps(tool)
 
@@ -1594,6 +1658,8 @@ function FileToolInterface({
                   </div>
                 )}
 
+                <WorkEstimate toolId={tool.id} files={files} pages={pdfPages} className="mb-5" />
+
                 {/* Options */}
                 {hasOptions && (
                   <div className="mb-5 bg-sage dark:bg-gray-800/50 rounded-xl p-4">
@@ -1610,7 +1676,8 @@ function FileToolInterface({
                 <div className="flex gap-3">
                   <button
                     onClick={() => { void startProcessing() }}
-                    className="flex-1 py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]"
+                    disabled={!!advice.blocked}
+                    className="flex-1 py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ background: tool.color, boxShadow: `0 4px 24px rgba(${rgb}, 0.3)` }}
                   >
                     {tool.name}
@@ -1666,6 +1733,7 @@ function FileToolInterface({
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shimmer" />
                     </motion.div>
                   </div>
+                  <ProcessingTime progress={progress} active className="mt-3" />
                 </div>
               </motion.div>
             )}
@@ -1914,8 +1982,7 @@ function ToolFaqSection({ toolId, color }: { toolId: string; color: string }) {
 
 async function generatePdfThumb(file: File): Promise<{ thumb: string; pages: number }> {
   const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   const buf = await file.arrayBuffer()
   const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
   const page = await doc.getPage(1)
@@ -1948,6 +2015,7 @@ function MergePdfInterface({
   const [statusMsg,  setStatusMsg]  = useState('')
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null)
   const [outputUrl,  setOutputUrl]  = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [errorMsg,   setErrorMsg]   = useState('')
 
   const filesRef = useRef(files)
@@ -1973,7 +2041,7 @@ function MergePdfInterface({
     })
   }, [])
 
-  const { getRootProps, getInputProps, open } = useDropzone({
+  const { getRootProps, getInputProps, open } = useToolDropzone({
     onDrop: addFiles,
     accept: { 'application/pdf': ['.pdf'] },
     multiple: true,
@@ -2270,6 +2338,7 @@ function MergePdfInterface({
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shimmer" />
                   </motion.div>
                 </div>
+                <ProcessingTime progress={progress} active className="mt-3" />
               </div>
             </motion.div>
           )}
@@ -2371,7 +2440,7 @@ async function loadAllPageThumbs(
   onProgress: (done: number, total: number) => void,
 ): Promise<OrgPage[]> {
   const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   const buf = await file.arrayBuffer()
   const doc = await pdfjsLib.getDocument({ data: buf }).promise
   const pages: OrgPage[] = []
@@ -2424,7 +2493,7 @@ function OrganizePdfInterface({
     }
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop,
     accept: PDF_ACCEPT,
     maxFiles: 1,
@@ -2726,6 +2795,7 @@ function OrganizePdfInterface({
                 />
               </div>
               <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">{processProgress}%</p>
+              <ProcessingTime progress={processProgress} active className="mt-2" />
             </motion.div>
           )}
 
@@ -2827,7 +2897,11 @@ function PageCanvasInterface({
   const [progress,       setProgress]       = useState(0)
   const [outputBlob,     setOutputBlob]     = useState<Blob | null>(null)
   const [outputUrl,      setOutputUrl]      = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [errorMsg,       setErrorMsg]       = useState('')
+  // split-pdf: one PDF per selected page (ZIP) or a single PDF with the selected pages
+  const [splitAsZip,     setSplitAsZip]     = useState(true)
+  const isSplit = tool.id === 'split-pdf'
   // rotate-mode extras
   const [selected,       setSelected]       = useState<Set<number>>(new Set())
   const [showOrientPanel,setShowOrientPanel] = useState(false)
@@ -2859,7 +2933,7 @@ function PageCanvasInterface({
     }
   }, [mode])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop,
     accept: PDF_ACCEPT,
     maxFiles: 1,
@@ -3038,6 +3112,24 @@ function PageCanvasInterface({
         const toDelete = pages.filter(p => p.marked).map(p => p.originalIndex + 1)
         const { deletePagesPdf } = await import('@/lib/processors/pdf')
         blob = await deletePagesPdf(file, toDelete.join(','), (pct) => setProgress(pct))
+      } else if (isSplit && splitAsZip) {
+        // Each selected page becomes its own PDF, bundled into one ZIP
+        const idx = pages.filter(p => p.marked).map(p => p.originalIndex)
+        const { PDFDocument: PdfDoc } = await import('pdf-lib')
+        const JSZip = (await import('jszip')).default
+        const src = await PdfDoc.load(await file.arrayBuffer())
+        const zip = new JSZip()
+        const base = file.name.replace(/\.pdf$/i, '')
+        const pad = Math.max(2, String(src.getPageCount()).length)
+        for (let k = 0; k < idx.length; k++) {
+          const one = await PdfDoc.create()
+          const [pg] = await one.copyPages(src, [idx[k]])
+          one.addPage(pg)
+          zip.file(`${base}_page-${String(idx[k] + 1).padStart(pad, '0')}.pdf`, await one.save())
+          setProgress(5 + (k / idx.length) * 85)
+          if (k % 5 === 4) await new Promise<void>((r) => setTimeout(r, 0))
+        }
+        blob = await zip.generateAsync({ type: 'blob' }, (m) => setProgress(90 + m.percent * 0.09))
       } else {
         const toKeep = pages.filter(p => p.marked).map(p => p.originalIndex + 1)
         const { extractPagesPdf } = await import('@/lib/processors/pdf')
@@ -3051,10 +3143,14 @@ function PageCanvasInterface({
       setErrorMsg(err instanceof Error ? err.message : 'Processing failed.')
       setStage('error')
     }
-  }, [file, pages, mode])
+  }, [file, pages, mode, isSplit, splitAsZip])
 
   const suffix = mode === 'rotate' ? '_rotated' : mode === 'delete' ? '_cleaned' : '_extracted'
-  const defaultOutputName = file ? `${file.name.replace(/\.pdf$/i, '')}${suffix}.pdf` : 'output.pdf'
+  const defaultOutputName = file
+    ? isSplit && splitAsZip
+      ? `${file.name.replace(/\.pdf$/i, '')}_split.zip`
+      : `${file.name.replace(/\.pdf$/i, '')}${suffix}.pdf`
+    : 'output.pdf'
   const [customName, setCustomName] = useState('')
   const outputName = resolveOutputName(customName, defaultOutputName)
 
@@ -3382,8 +3478,23 @@ function PageCanvasInterface({
                         <p className="text-xs text-gray-600 dark:text-gray-400">
                           {mode === 'rotate' && (rotatedCount === 0 ? 'Select pages or use All CW / CCW buttons' : 'Ready to apply')}
                           {mode === 'delete' && `${totalCount - markedCount} will remain`}
-                          {mode === 'keep'   && 'Unselected pages are discarded'}
+                          {mode === 'keep' && !isSplit && 'Unselected pages are discarded'}
+                          {mode === 'keep' && isSplit && (splitAsZip ? 'Each selected page becomes its own PDF, in one ZIP' : 'Selected pages are kept together in one PDF')}
                         </p>
+                        {isSplit && (
+                          <div className="mt-2 inline-flex rounded-full bg-sage dark:bg-gray-800 p-0.5 text-xs font-semibold" role="group" aria-label="Split output">
+                            {([[true, 'Separate files (ZIP)'], [false, 'One PDF']] as const).map(([val, label]) => (
+                              <button
+                                key={label}
+                                onClick={() => setSplitAsZip(val)}
+                                aria-pressed={splitAsZip === val}
+                                className={`px-3 py-1 rounded-full transition-colors ${splitAsZip === val ? 'bg-forest text-gray-50 dark:bg-mint dark:text-gray-950' : 'text-gray-700 dark:text-gray-300 hover:bg-mint dark:hover:bg-gray-700'}`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <button
                         onClick={applyChanges}
@@ -3391,7 +3502,7 @@ function PageCanvasInterface({
                         className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-white text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                         style={{ background: tool.color, boxShadow: `0 4px 16px rgba(${rgb}, 0.35)` }}>
                         <Zap className="w-4 h-4" />
-                        {mode === 'rotate' ? 'Apply Rotations' : mode === 'delete' ? `Delete ${markedCount}` : `Extract ${markedCount}`}
+                        {mode === 'rotate' ? 'Apply Rotations' : mode === 'delete' ? `Delete ${markedCount}` : isSplit && splitAsZip ? `Split into ${markedCount} file${markedCount !== 1 ? 's' : ''}` : `Extract ${markedCount}`}
                       </button>
                     </>
                   )}
@@ -3413,6 +3524,7 @@ function PageCanvasInterface({
                 <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                   animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
               </div>
+              <ProcessingTime progress={progress} active className="mt-3" />
             </motion.div>
           )}
 
@@ -3537,6 +3649,7 @@ function NumberPagesInterface({
   const [statusMsg,    setStatusMsg]   = useState('')
   const [outputBlob,   setOutputBlob]  = useState<Blob | null>(null)
   const [outputUrl,    setOutputUrl]   = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [errorMsg,     setErrorMsg]    = useState('')
 
   // Options
@@ -3563,7 +3676,7 @@ function NumberPagesInterface({
     }
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop, accept: PDF_ACCEPT, maxFiles: 1, disabled: stage !== 'idle',
   })
 
@@ -3768,6 +3881,7 @@ function NumberPagesInterface({
                 <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                   animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
               </div>
+              <ProcessingTime progress={progress} active className="mt-3" />
             </motion.div>
           )}
 
@@ -3849,6 +3963,7 @@ function WatermarkInterface({
   const [statusMsg,  setStatusMsg] = useState('')
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null)
   const [outputUrl,  setOutputUrl]  = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [errorMsg,   setErrorMsg]   = useState('')
 
   // Watermark state — rotation in clockwise screen degrees
@@ -4043,7 +4158,7 @@ function WatermarkInterface({
     }
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     onDrop, accept: PDF_ACCEPT, maxFiles: 1, disabled: stage !== 'idle',
   })
 
@@ -4275,6 +4390,7 @@ function WatermarkInterface({
                 <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                   animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
               </div>
+              <ProcessingTime progress={progress} active className="mt-3" />
             </motion.div>
           )}
 
@@ -4386,10 +4502,11 @@ function StripMetadataInterface({
   const [sections,     setSections]     = useState<PdfMetaSection[]>([])
   const [outputBlob,   setOutputBlob]   = useState<Blob | null>(null)
   const [outputUrl,    setOutputUrl]    = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [errorMsg,     setErrorMsg]     = useState('')
   const [progress,     setProgress]     = useState(0)
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     accept: { 'application/pdf': ['.pdf'] },
     maxFiles: 1,
     disabled: stage === 'loading' || stage === 'processing',
@@ -4610,13 +4727,14 @@ function StripMetadataInterface({
                 className="p-14 flex flex-col items-center justify-center text-center">
                 <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: tool.color }} />
                 <p className="text-gray-900 dark:text-white font-semibold">Stripping metadata…</p>
-                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Processing on server — your file will be ready shortly</p>
+                <p className="text-gray-600 dark:text-gray-500 text-sm mt-1">Working on your device. Your file is never uploaded.</p>
                 {progress > 0 && progress < 100 && (
                   <div className="mt-4 w-48 h-1.5 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
                     <motion.div className="h-full rounded-full" style={{ background: tool.color }}
                       animate={{ width: `${progress}%` }} transition={{ duration: 0.3, ease: 'easeOut' }} />
                   </div>
                 )}
+                <ProcessingTime progress={progress} active className="mt-3" />
               </motion.div>
             )}
 
@@ -4822,10 +4940,11 @@ function StripExifInterface({
   const [sections,     setSections]     = useState<ExifSection[]>([])
   const [outputBlob,   setOutputBlob]   = useState<Blob | null>(null)
   const [outputUrl,    setOutputUrl]    = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [imgPreviewUrl,setImgPreviewUrl]= useState('')
   const [errorMsg,     setErrorMsg]     = useState('')
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     accept: {
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/png':  ['.png'],
@@ -5168,6 +5287,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
   const [saving, setSaving]           = useState(false)
   const [done, setDone]               = useState(false)
   const [outputUrl, setOutputUrl]     = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [outputName, setOutputName]   = useState('')
   const [customName, setCustomName] = useState('')
   const finalName = resolveOutputName(customName, outputName)
@@ -5244,8 +5364,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
 
       // ── Step 2: pdfjs-dist → render page images + widget rects (progressive) ──
       const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
       const pdfJs = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       const imgs: string[] = []
@@ -5294,7 +5413,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
     } catch { setNoFields(true); setLoading(false) }
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     accept: { 'application/pdf': ['.pdf'] },
     maxFiles: 1,
     onDrop,
@@ -5319,6 +5438,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
         } catch { /* skip unsupported field */ }
       }
       form.flatten()
+      removeDanglingAnnots(pdfDoc)
       const bytes = await pdfDoc.save()
       const blob  = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
       setOutputUrl(URL.createObjectURL(blob))
@@ -5364,10 +5484,13 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
   // ── Loading ──
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
-          <p className="text-gray-600 dark:text-gray-500 text-sm">Reading form fields…</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+        <Breadcrumb tool={tool} category={category} />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="w-8 h-8 animate-spin text-red-500 mx-auto mb-3" />
+            <p className="text-gray-600 dark:text-gray-500 text-sm">Reading form fields…</p>
+          </div>
         </div>
       </div>
     )
@@ -5452,6 +5575,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
             ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Filling…</>
             : <><Download className="w-3.5 h-3.5" /> Fill &amp; Download</>}
         </button>
+        <CloseToolButton />
       </div>
 
       {/* Split panel */}
@@ -5604,6 +5728,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
   const [saving, setSaving]           = useState(false)
   const [done, setDone]               = useState(false)
   const [outputUrl, setOutputUrl]     = useState('')
+  useEffect(() => () => { if (outputUrl) URL.revokeObjectURL(outputUrl) }, [outputUrl])
   const [outputName, setOutputName]   = useState('')
   const [customName, setCustomName] = useState('')
   const finalName = resolveOutputName(customName, outputName)
@@ -5634,7 +5759,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
     setLoading(false)
   }, [])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useToolDropzone({
     accept: { 'application/pdf': ['.pdf'] },
     maxFiles: 1,
     onDrop,
@@ -5737,6 +5862,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
       }
       // Flatten forms so field values can't reveal hidden text
       try { finalDoc.getForm().flatten() } catch { /* no form fields */ }
+      removeDanglingAnnots(finalDoc)
 
       const finalBytes = await finalDoc.save()
       const blob = new Blob([finalBytes.buffer as ArrayBuffer], { type: 'application/pdf' })
@@ -5896,14 +6022,14 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
 
 function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
   const converters = [
-    { id: 'word-to-pdf',   icon: 'FileText',   label: 'Word → PDF',   desc: 'Convert .docx / .doc to PDF',          color: '#3b82f6' },
-    { id: 'pdf-to-ppt',    icon: 'FileText',   label: 'PDF → PPT',    desc: 'Turn each PDF page into a slide',       color: '#f97316' },
-    { id: 'excel-to-pdf',  icon: 'FileText',   label: 'Excel → PDF',  desc: 'Convert .xlsx / .xls to PDF',           color: '#22c55e' },
-    { id: 'pdf-to-word',   icon: 'FileText',   label: 'PDF → Word',   desc: 'Extract PDF content to .docx',          color: '#3b82f6' },
-    { id: 'pdf-to-jpg',    icon: 'ImageIcon',  label: 'PDF → Images', desc: 'Export each page as a JPEG image',       color: '#a855f7' },
-    { id: 'jpg-to-pdf',    icon: 'FileText',   label: 'Images → PDF', desc: 'Combine JPEG images into one PDF',      color: '#ec4899' },
-    { id: 'html-to-pdf',   icon: 'FileText',   label: 'HTML → PDF',   desc: 'Render an HTML file as PDF',            color: '#f59e0b' },
-    { id: 'markdown-to-pdf', icon: 'FileText', label: 'Markdown → PDF', desc: 'Convert Markdown to a formatted PDF', color: '#6366f1' },
+    { id: 'word-to-pdf',   icon: 'FileText',   label: 'Word → PDF',   desc: 'Convert .docx to PDF',                color: '#256243' },
+    { id: 'pdf-to-ppt',    icon: 'FileText',   label: 'PDF → PPT',    desc: 'Turn each PDF page into a slide',       color: '#256243' },
+    { id: 'excel-to-pdf',  icon: 'FileText',   label: 'Excel → PDF',  desc: 'Convert .xlsx / .xls to PDF',           color: '#256243' },
+    { id: 'pdf-to-word',   icon: 'FileText',   label: 'PDF → Word',   desc: 'Extract PDF content to .docx',          color: '#256243' },
+    { id: 'pdf-to-jpg',    icon: 'ImageIcon',  label: 'PDF → Images', desc: 'Export each page as a JPEG image',       color: '#256243' },
+    { id: 'jpg-to-pdf',    icon: 'FileText',   label: 'Images → PDF', desc: 'Combine JPEG images into one PDF',      color: '#256243' },
+    { id: 'html-to-pdf',   icon: 'FileText',   label: 'HTML → PDF',   desc: 'Render an HTML file as PDF',            color: '#256243' },
+    { id: 'markdown-to-pdf', icon: 'FileText', label: 'Markdown → PDF', desc: 'Convert Markdown to a formatted PDF', color: '#256243' },
   ]
 
   return (
@@ -5944,7 +6070,7 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
 
 // ─── Default export ───────────────────────────────────────────────────────────
 
-export default function ToolClient({
+function ToolClientInner({
   tool,
   category,
   relatedTools,
@@ -5970,4 +6096,17 @@ export default function ToolClient({
   if (tool.id === 'redact-pdf')      return <RedactPdfInterface      tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'pdf-converter')   return <PdfConverterHub         tool={tool} category={category} relatedTools={relatedTools} />
   return <FileToolInterface tool={tool} category={category} relatedTools={relatedTools} />
+}
+
+export default function ToolClient(props: {
+  tool: Tool
+  category: ToolCategory | undefined
+  relatedTools: Tool[]
+}) {
+  return (
+    <>
+      <ToolClientInner {...props} />
+      <RejectToast />
+    </>
+  )
 }

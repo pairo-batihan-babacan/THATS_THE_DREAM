@@ -12,13 +12,26 @@ export type ProgressFn = (pct: number, msg: string) => void
 // ─── Worker helpers ───────────────────────────────────────────────────────────
 
 let _worker: Worker | null = null
+let _inFlight = 0
+let _idleTimer: ReturnType<typeof setTimeout> | null = null
 
 function getWorker(): Worker {
+  if (_idleTimer) { clearTimeout(_idleTimer); _idleTimer = null }
   if (!_worker) {
     _worker = new Worker(new URL('../../workers/pdf.worker.ts', import.meta.url))
     _worker.onerror = () => { _worker = null } // reset on fatal error
   }
   return _worker
+}
+
+/** Shuts the worker down shortly after the last job so no document stays in memory. */
+function releaseWorkerWhenIdle() {
+  _inFlight = Math.max(0, _inFlight - 1)
+  if (_inFlight > 0 || _idleTimer) return
+  _idleTimer = setTimeout(() => {
+    _idleTimer = null
+    if (_inFlight === 0 && _worker) { _worker.terminate(); _worker = null }
+  }, 1500)
 }
 
 function callWorker(
@@ -31,19 +44,21 @@ function callWorker(
     const id = Math.random().toString(36).slice(2)
     const worker = getWorker()
 
+    _inFlight++
     const handler = (e: MessageEvent) => {
       if (e.data?.id !== id) return
       if (e.data.type === 'progress') {
         onProgress(e.data.pct as number, e.data.msg as string)
       } else if (e.data.type === 'done') {
         worker.removeEventListener('message', handler)
+        releaseWorkerWhenIdle()
         resolve(e.data.buffer as ArrayBuffer)
       } else if (e.data.type === 'error') {
         worker.removeEventListener('message', handler)
+        releaseWorkerWhenIdle()
         reject(new Error(e.data.message as string))
       }
     }
-
     worker.addEventListener('message', handler)
     worker.postMessage({ id, op, buffers, options }, buffers)
   })
@@ -68,8 +83,7 @@ export async function compressPdf(
     import('pdf-lib'),
   ])
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
   const originalBuffer = await file.arrayBuffer()
   // bestU8 starts as the original — output can never exceed this size

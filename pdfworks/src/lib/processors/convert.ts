@@ -6,6 +6,7 @@
  * the matching tool is actually used.
  */
 
+import { UserFacingError } from './validate'
 export type ProgressFn = (pct: number, msg: string) => void
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -334,52 +335,155 @@ async function htmlToPdfBlob(
   const PAGE_H = opts.landscape ? 794 : 1123
   const PDF_W = opts.landscape ? 842 : 595
   const PDF_H = opts.landscape ? 595 : 842
+  const PAD = 48
+  const CONTENT_H = PAGE_H - PAD * 2
 
+  // 1. Lay the whole document out once, off-screen, so every block can be measured.
   const host = document.createElement('div')
   host.style.cssText = `position:fixed;left:-100000px;top:0;width:${PAGE_W}px;pointer-events:none;`
-  host.innerHTML = `<style>${PRINT_CSS}</style><div class="pw-root" style="width:${PAGE_W}px;padding:48px;">${clean}</div>`
+  host.innerHTML = `<style>${PRINT_CSS}</style><div class="pw-root" style="width:${PAGE_W}px;padding:${PAD}px;">${clean}</div>`
   document.body.appendChild(host)
 
+  const cleanups: HTMLElement[] = [host]
   try {
     const root = host.querySelector('.pw-root') as HTMLElement
-    // let images/fonts settle
     await Promise.all(
       Array.from(root.querySelectorAll('img')).map((im) =>
         im.complete ? Promise.resolve() : new Promise<void>((r) => { im.onload = im.onerror = () => r() }),
       ),
     )
-    const totalH = Math.max(root.scrollHeight, PAGE_H)
-    const pageCount = Math.ceil(totalH / PAGE_H)
-    if (pageCount > 200) throw new Error('This document is too long to convert in the browser (over 200 pages).')
 
+    // Bare text at the top level becomes a block of its own
+    for (const n of Array.from(root.childNodes)) {
+      if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
+        const d = document.createElement('div')
+        d.textContent = n.textContent
+        root.replaceChild(d, n)
+      }
+    }
+
+    const blockHeight = (el: HTMLElement) => {
+      const cs = getComputedStyle(el)
+      return el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0)
+    }
+    const styleTags = Array.from(root.children).filter((c) => c.tagName === 'STYLE').map((c) => c.outerHTML).join('')
+
+    interface Block { el: HTMLElement; h: number }
+    const blocks: Block[] = []
+
+    // Tables taller than a page are cut between rows, and the header row repeats on each page
+    const splitTable = (table: HTMLTableElement) => {
+      const total = blockHeight(table)
+      if (total <= CONTENT_H) { blocks.push({ el: table, h: total }); return }
+      const thead = table.tHead
+      const headH = thead ? thead.getBoundingClientRect().height : 0
+      const rows = Array.from(table.rows).filter((r) => r.parentElement !== thead)
+      let chunk: HTMLTableRowElement[] = []
+      let used = headH
+      const flush = () => {
+        if (!chunk.length) return
+        const t = table.cloneNode(false) as HTMLTableElement
+        if (thead) t.appendChild(thead.cloneNode(true))
+        const tb = document.createElement('tbody')
+        chunk.forEach((r) => tb.appendChild(r.cloneNode(true)))
+        t.appendChild(tb)
+        blocks.push({ el: t, h: used + 12 })
+        chunk = []
+        used = headH
+      }
+      for (const r of rows) {
+        const rh = r.getBoundingClientRect().height
+        if (used + rh > CONTENT_H - 12 && chunk.length) flush()
+        chunk.push(r)
+        used += rh
+      }
+      flush()
+    }
+
+    for (const child of Array.from(root.children) as HTMLElement[]) {
+      if (child.tagName === 'STYLE') continue
+      if (child.tagName === 'TABLE') splitTable(child as HTMLTableElement)
+      else blocks.push({ el: child, h: blockHeight(child) })
+    }
+    if (blocks.length === 0) throw new UserFacingError('There is nothing to convert: the document appears to be empty.')
+
+    // 2. Fill pages block by block (a heading is never left alone at the bottom of a page)
+    type PageSpec = { blocks: Block[]; tall?: boolean }
+    const pages: PageSpec[] = []
+    let cur: Block[] = []
+    let used = 0
+    const isHeading = (b: Block) => /^H[1-6]$/.test(b.el.tagName)
+    const flushPage = (carry?: Block) => {
+      if (cur.length) pages.push({ blocks: cur })
+      cur = carry ? [carry] : []
+      used = carry ? carry.h : 0
+    }
+    for (const b of blocks) {
+      if (b.h > CONTENT_H) {            // one block taller than a page: sliced further down
+        flushPage()
+        pages.push({ blocks: [b], tall: true })
+        continue
+      }
+      if (used + b.h > CONTENT_H && cur.length) {
+        const last = cur[cur.length - 1]
+        if (isHeading(last) && cur.length > 1) { cur.pop(); flushPage(last) } else flushPage()
+      }
+      cur.push(b)
+      used += b.h
+    }
+    flushPage()
+
+    const pageCount = pages.reduce((n, p) => n + (p.tall ? Math.max(1, Math.ceil(p.blocks[0].h / CONTENT_H)) : 1), 0)
+    if (pageCount > 200) {
+      throw new UserFacingError(`This document would be ${pageCount} pages, which is more than can be converted in the browser (200 pages). Split it into smaller parts first.`)
+    }
+
+    // 3. Draw each page from only its own content, so the cost grows with the page, not the document
     const out = await PDFDocument.create()
-    for (let p = 0; p < pageCount; p++) {
-      onProgress(10 + (p / pageCount) * 82, `Rendering page ${p + 1} of ${pageCount}…`)
-      const canvas = await html2canvas(root, {
-        scale: 1.5,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        x: 0,
-        y: p * PAGE_H,
-        width: PAGE_W,
-        height: PAGE_H,
-        windowWidth: PAGE_W,
-        logging: false,
-      })
+    let done = 0
+    const addCanvas = async (canvas: HTMLCanvasElement) => {
       const jpg = await new Promise<Blob>((res, rej) =>
-        canvas.toBlob((b) => (b ? res(b) : rej(new Error('Render failed'))), 'image/jpeg', 0.9),
+        canvas.toBlob((b) => (b ? res(b) : rej(new Error('Render failed'))), 'image/jpeg', 0.88),
       )
       const img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()))
       out.addPage([PDF_W, PDF_H]).drawImage(img, { x: 0, y: 0, width: PDF_W, height: PDF_H })
       canvas.width = canvas.height = 0
+      done++
+      onProgress(10 + (done / pageCount) * 84, `Rendering page ${done} of ${pageCount}…`)
       await tick()
     }
+    const pageHost = (els: HTMLElement[]) => {
+      const h = document.createElement('div')
+      h.style.cssText = `position:fixed;left:-100000px;top:0;width:${PAGE_W}px;pointer-events:none;`
+      h.innerHTML = `<style>${PRINT_CSS}</style>${styleTags}<div class="pw-root" style="width:${PAGE_W}px;min-height:${PAGE_H}px;padding:${PAD}px;"></div>`
+      const r = h.querySelector('.pw-root') as HTMLElement
+      els.forEach((e) => r.appendChild(e.cloneNode(true)))
+      document.body.appendChild(h)
+      cleanups.push(h)
+      return { h, r }
+    }
+    const shot = (r: HTMLElement, y: number) => html2canvas(r, {
+      scale: 1.5, backgroundColor: '#ffffff', useCORS: true, x: 0, y, width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, logging: false,
+    })
+
+    for (const pg of pages) {
+      const { h, r } = pageHost(pg.blocks.map((b) => b.el))
+      if (pg.tall) {
+        const slices = Math.max(1, Math.ceil(pg.blocks[0].h / CONTENT_H))
+        for (let k = 0; k < slices; k++) await addCanvas(await shot(r, k * CONTENT_H))
+      } else {
+        await addCanvas(await shot(r, 0))
+      }
+      h.remove()
+      cleanups.splice(cleanups.indexOf(h), 1)
+    }
+
     onProgress(96, 'Saving…')
     const bytes = await out.save()
     onProgress(100, 'Done!')
     return new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' })
   } finally {
-    host.remove()
+    cleanups.forEach((el) => el.remove())
   }
 }
 

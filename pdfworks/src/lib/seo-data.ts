@@ -30,7 +30,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Does compressing a PDF reduce image quality?',
-        answer: 'Only if you choose Low or Medium compression, which re-encodes images as JPEG. High compression uses lossless techniques only (stripping metadata and optimizing object streams) with no visible quality change.',
+        answer: 'Yes, at Low and Medium. When it saves space, pages are re-drawn as compressed pictures, which also means the text on those pages can no longer be selected or searched. High keeps everything as it is and only tidies the file structure, so there is no visible change (it usually saves less).',
       },
       {
         question: 'Is my PDF uploaded to your servers?',
@@ -50,11 +50,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Which file formats can I convert to and from PDF?',
-        answer: 'You can convert Word (.doc, .docx), PowerPoint (.ppt, .pptx), and Excel (.xls, .xlsx) to and from PDF. Use the specific tool pages (e.g., PDF to Word) for direct conversions.',
+        answer: 'PDFworks converts PDF to Word, Excel, PowerPoint and JPG, and Word (.docx), Excel (.xlsx, .xls), HTML, Markdown and images to PDF. Open the tool for the direction you need. Older .doc files and PowerPoint-to-PDF are not supported.',
       },
       {
         question: 'Is the converted file formatting preserved?',
-        answer: 'Yes, the converter works hard to preserve fonts, layout, tables, and images. Complex documents with custom fonts or intricate layouts may require minor manual cleanup after conversion.',
+        answer: 'Text, tables and images are carried over as closely as possible. Complex layouts or unusual fonts may need some cleanup afterwards.',
       },
     ],
     howToAction: 'Choose the target format and upload your file',
@@ -70,15 +70,15 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'What is PDF OCR?',
-        answer: 'OCR (Optical Character Recognition) analyzes the images in a scanned PDF and converts them into real, searchable, copyable text. This lets you search, copy, and edit content from scanned documents.',
+        answer: 'OCR (Optical Character Recognition) reads the text in scanned pages and gives it back to you as a plain text file (.txt) that you can search, copy and edit. Your original PDF is not changed.',
       },
       {
         question: 'Which languages does the OCR support?',
-        answer: 'PDFworks OCR supports over 40 languages including English, Spanish, French, German, Chinese, Japanese, Arabic, and more.',
+        answer: 'Currently English. More languages are planned.',
       },
       {
         question: 'Can I OCR a PDF that already has some text?',
-        answer: 'Yes. The tool detects image-only pages and applies OCR only where needed, preserving existing text layers.',
+        answer: 'The tool reads every page as an image, including pages that already contain text, and gives you one text file. If your PDF already has selectable text, you do not need OCR.',
       },
     ],
     howToAction: 'Select your document language and click Run OCR',
@@ -98,7 +98,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Will the merged PDF keep bookmarks and links?',
-        answer: 'Internal links and bookmarks from each source PDF are preserved when possible. Cross-document links will no longer resolve after merging.',
+        answer: 'Pages are copied across with their content, but bookmarks (the outline) and links between documents are not carried over.',
       },
       {
         question: 'Does merging PDFs reduce quality?',
@@ -118,11 +118,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'How do I specify which pages to extract?',
-        answer: 'Enter page numbers or ranges separated by commas. For example: "1-5, 8, 12-15" extracts pages 1 through 5, page 8, and pages 12 through 15 into a single new PDF.',
+        answer: 'Open your PDF and click the pages you want in the visual page view. Then choose whether to get them as one PDF or as separate PDF files in a ZIP.',
       },
       {
         question: 'Can I split a PDF into multiple individual pages?',
-        answer: 'Yes. Enter each page number separately or use the visual canvas to select exactly which pages you want. Each selection becomes a new PDF file.',
+        answer: 'Yes. Keep all pages selected and choose Separate files (ZIP). Every page becomes its own PDF.',
       },
     ],
     howToAction: 'Select the pages to extract using the visual canvas or by typing page ranges',
@@ -178,7 +178,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'What is the difference between Extract and Split?',
-        answer: 'Extract Pages saves only the pages you select into a new PDF. Split PDF is optimized for splitting by page range or extracting ranges sequentially. Both produce the same result for single page selections.',
+        answer: 'Extract Pages keeps only the pages you pick, together in one new PDF. Split PDF can also give you every page as its own PDF inside a ZIP.',
       },
       {
         question: 'Does the extracted PDF keep the original quality?',
@@ -198,7 +198,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I rotate individual pages while organizing?',
-        answer: 'Yes. Each page card has rotate buttons so you can fix orientation while rearranging. All changes are applied together when you click Save.',
+        answer: 'Yes. Each page card has rotate buttons so you can fix orientation while rearranging. All changes are applied together when you click Apply & Download.',
       },
       {
         question: 'Can I add pages from another PDF while organizing?',
@@ -222,7 +222,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Is the redaction truly permanent, or just a cover layer?',
-        answer: 'True permanent redaction. PDFworks burns the black boxes into the PDF page graphics and destroys the underlying content — text, images, and vector data beneath the redaction zones are permanently removed from the file. This is not a cosmetic black rectangle that can be removed or copied from.',
+        answer: 'Yes. The covered content is removed from the file, not just hidden under a black box: redacted pages are re-drawn with the black boxes burned in, so text, images and vector data beneath them cannot be recovered or copied. The side effect is that those pages become pictures, so the rest of their text can no longer be selected.',
       },
       {
         question: 'Can redacted content be recovered using PDF tools?',
@@ -238,7 +238,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Does PDFworks redaction comply with GDPR or HIPAA?',
-        answer: 'PDFworks performs true content destruction that satisfies the technical requirement of permanent data removal under GDPR Article 17 (right to erasure) and HIPAA de-identification standards. For legal compliance certification, consult your organization\'s legal or compliance team — tool output should be verified before use in regulated contexts.',
+        answer: 'PDFworks removes the covered content from the file, which is what permanent redaction technically requires. It is not legal advice or a compliance certification, so check your obligations with your compliance team.',
       },
     ],
     howToAction: 'Draw black-box redaction areas over sensitive content by clicking and dragging, then click Apply Redactions to permanently destroy the covered content',
@@ -254,7 +254,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I control where the watermark appears?',
-        answer: 'Yes — choose from 8 positions: diagonal, center, top, bottom, top-left, top-right, bottom-left, and bottom-right. You can also set rotation (0°, 45°, -45°, or 90°) and opacity (5-80%).',
+        answer: 'Yes. Pick one of 9 positions on a grid, or drag the text on the preview, and set the size, opacity (5-80%), rotation and colour.',
       },
       {
         question: 'Can I use a custom color for the watermark?',
@@ -304,7 +304,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'What exactly does flattening a PDF do?',
-        answer: 'Flattening permanently merges all interactive layers — form fields, checkboxes, dropdown menus, digital signatures, and PDF annotations — into the static page graphics. After flattening, the document looks exactly the same on screen and in print, but no PDF editor can modify or extract the form data. It is a one-way, irreversible operation.',
+        answer: 'Flattening permanently merges all interactive layers — form fields, checkboxes, dropdown menus, signature fields, and PDF annotations — into the static page graphics. After flattening, the document looks exactly the same on screen and in print, but no PDF editor can modify or extract the form data. It is a one-way, irreversible operation.',
       },
       {
         question: 'Can I unflatten a PDF after flattening?',
@@ -384,7 +384,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Can I save my signature for future use?',
-        answer: 'Your drawn signature is saved to your browser\'s local storage so you don\'t have to redraw it each time. It never leaves your device.',
+        answer: 'No. Your signature exists only while the page is open and is never saved or sent anywhere. Close the tab and it is gone, so you will draw it again next time. While the page is open you can reuse it as often as you like.',
       },
       {
         question: 'Can multiple people sign the same document?',
@@ -406,7 +406,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I fill any PDF form, or only digital forms?',
-        answer: 'Interactive PDF forms (with clickable fields) are fully supported. For scanned paper forms without digital fields, use the PDF Editor to add text boxes manually.',
+        answer: 'Interactive PDF forms (with clickable fields) are supported. For scanned paper forms without digital fields, use Sign PDF to place your signature, or print and fill them in by hand.',
       },
       {
         question: 'Does the form data stay on my device?',
@@ -441,7 +441,7 @@ const data: Record<string, ToolSeo> = {
         answer: 'No. Metadata is stored in a separate section of the PDF file, completely independent of the visual content. Stripping it removes only the hidden property fields — all text, images, links, bookmarks, fonts, and page layout remain byte-for-byte identical.',
       },
       {
-        question: 'Is this different from using the PDF editor to "save as"?',
+        question: 'Is this different from using a PDF app to "save as"?',
         answer: '"Save as" in most PDF editors preserves all existing metadata and may even add new fields (such as the editor\'s software name and current date). Dedicated metadata stripping using PDFworks performs a deliberate wipe of all XMP, DocInfo, and custom metadata streams — something "save as" does not do.',
       },
     ],
@@ -464,7 +464,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Can I convert a scanned PDF to Word?',
-        answer: 'Yes, but first run PDF OCR to make the scanned content text-based, then convert to Word. Scanned PDFs without OCR will produce an image-only Word file.',
+        answer: 'Not directly. A scanned PDF is just pictures of pages, so there is no text to carry over, and the tool tells you so. Use PDF OCR to read the text from it as a .txt file.',
       },
     ],
     howToAction: 'Upload your PDF and click Convert to Word',
@@ -480,11 +480,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Does Word to PDF preserve all fonts?',
-        answer: 'Yes. Fonts are embedded in the PDF so it looks identical on any device, even if the recipient does not have the original fonts installed.',
+        answer: 'The layout is kept: pages are drawn the way your document looks and saved as images. That also means the text in the PDF is not selectable and fonts are not embedded.',
       },
       {
         question: 'Can I convert DOCX and older .doc files?',
-        answer: 'Both .doc (Word 97-2003) and .docx (Word 2007+) formats are supported.',
+        answer: 'Only .docx (Word 2007 and newer). Re-save older .doc files as .docx in Word first.',
       },
     ],
     howToAction: 'Upload your Word file and click Convert to PDF',
@@ -524,11 +524,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can it extract tables from scanned PDFs?',
-        answer: 'Scanned PDFs require OCR first. Run PDF OCR to make the content searchable, then convert to Excel for table extraction.',
+        answer: 'No. A scanned PDF has no text to read, so the tool tells you so. Use PDF OCR to read the text from it as a .txt file.',
       },
       {
         question: 'What if my PDF has multiple tables on one page?',
-        answer: 'The converter extracts all detected table structures. Each table typically maps to a separate sheet or consecutive rows in Excel.',
+        answer: 'Each page becomes its own sheet. Lines of text are split into columns wherever there is a wide gap, which works best for clearly laid-out tables.',
       },
     ],
     howToAction: 'Upload your PDF and click Convert to Excel',
@@ -560,11 +560,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'How do I convert a multi-page PDF to separate images?',
-        answer: 'Upload your PDF and each page is automatically converted to its own JPG file. Download them individually or as a ZIP archive.',
+        answer: 'Upload your PDF and every page becomes its own JPG. All of them come together in one ZIP file.',
       },
       {
         question: 'Can I control the image resolution (DPI)?',
-        answer: 'Yes. Choose from standard (96 DPI), high (150 DPI), or print (300 DPI) resolution depending on your use case.',
+        answer: 'Pages are rendered at about 150 DPI (never more than 4000 pixels on the longest side), a good balance for screens and most printing.',
       },
     ],
     howToAction: 'Choose image quality and click Convert to JPG',
@@ -580,11 +580,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I combine multiple images into one PDF?',
-        answer: 'Yes. Upload multiple images and each one becomes a page in the PDF. Drag to reorder before converting.',
+        answer: 'Yes. Add several images and each one becomes a page, in the order you added them.',
       },
       {
         question: 'Which image formats are supported?',
-        answer: 'JPG, JPEG, PNG, BMP, GIF, TIFF, and WebP are all supported.',
+        answer: 'JPG, PNG, WebP, GIF and BMP.',
       },
     ],
     howToAction: 'Upload your images, drag to reorder, then click Convert to PDF',
@@ -600,11 +600,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I convert a live website URL to PDF?',
-        answer: 'Yes. Paste the URL and the page is loaded and rendered as a PDF, including CSS styles and images.',
+        answer: 'No. Upload an .html file instead. Pages are never fetched from the web, which keeps everything on your device.',
       },
       {
         question: 'Are JavaScript-rendered pages supported?',
-        answer: 'Pages with client-side JavaScript rendering are supported. However, content behind authentication or interactive elements cannot be captured.',
+        answer: 'The file is drawn as it is: HTML and CSS are supported, scripts are not run, and the pages are saved as images (the text is not selectable).',
       },
     ],
     howToAction: 'Enter a URL or upload an HTML file and click Convert to PDF',
@@ -620,7 +620,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Which Markdown features are supported?',
-        answer: 'Standard Markdown (headings, bold, italic, lists, tables, code blocks, blockquotes, links, and images) is fully supported. GitHub Flavored Markdown (GFM) extensions like task lists and strikethrough are also supported.',
+        answer: 'Standard Markdown (headings, bold, italic, lists, tables, code blocks, blockquotes, links and images) plus GitHub extensions such as task lists and strikethrough. The pages are saved as images, so the text in the PDF is not selectable.',
       },
     ],
     howToAction: 'Paste or upload your Markdown content and click Convert to PDF',
@@ -638,11 +638,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'How much can images be compressed?',
-        answer: 'JPG images typically compress 50-80% with minimal visible quality loss. PNG files with simple graphics can compress 60-90%. Results vary by image content.',
+        answer: 'Photos (JPG) typically shrink 50-80% with little visible loss. PNG files are not recompressed with loss, so their size may not change. Convert them to JPG or WebP first for bigger savings.',
       },
       {
         question: 'Is there a file size limit?',
-        answer: 'Image compression runs in your browser and handles files up to several hundred MB depending on your device\'s memory.',
+        answer: 'It runs in your browser, so the limit is your device\'s memory. Very large images (roughly over 100 megapixels) may not fit, and the tool tells you so instead of crashing.',
       },
     ],
     howToAction: 'Upload your images and click Compress — adjust quality slider if needed',
@@ -678,7 +678,7 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I resize images to an exact pixel size?',
-        answer: 'Yes. Enter exact width and height in pixels, or resize by percentage. Check "lock aspect ratio" to avoid distortion.',
+        answer: 'Yes. Enter a width, a height, or both, in pixels. If you enter only one, the other is worked out to keep the proportions. There is no percentage option.',
       },
       {
         question: 'Does resizing reduce image quality?',
@@ -709,7 +709,7 @@ const data: Record<string, ToolSeo> = {
       },
       {
         question: 'Does stripping EXIF data affect image quality or appearance?',
-        answer: 'No. EXIF data is separate from the image pixels. Removing it does not change the visual quality, resolution, or file format in any way. The cleaned image looks identical to the original.',
+        answer: 'The image is re-saved at high quality, so it looks the same, but it is not a byte-for-byte copy. The visible picture is unchanged; only the hidden data is gone.',
       },
     ],
     howToAction: 'Review the EXIF data found in your photo, then click Strip All Metadata',
@@ -725,11 +725,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Which image formats can I convert between?',
-        answer: 'PNG, JPG/JPEG, WebP, BMP, GIF, and TIFF. You can convert any supported format to any other.',
+        answer: 'Output can be JPG, PNG, WebP or BMP. JPG, PNG, WebP, GIF and BMP files can be used as input.',
       },
       {
         question: 'Can I batch convert multiple images at once?',
-        answer: 'Yes. Upload multiple images and they are all converted simultaneously to your chosen format.',
+        answer: 'Yes. Use batch mode to convert several images in one go.',
       },
     ],
     howToAction: 'Upload your images, select the target format, and click Convert',
@@ -767,11 +767,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'What image formats does OCR support?',
-        answer: 'JPG, PNG, BMP, GIF, TIFF, and WebP images are all supported for text extraction.',
+        answer: 'JPG, PNG, WebP and TIFF.',
       },
       {
         question: 'How accurate is the OCR?',
-        answer: 'Accuracy depends on image quality and font clarity. Printed text in high-resolution images achieves 95%+ accuracy. Handwritten text accuracy varies significantly.',
+        answer: 'Clean, printed text in a sharp, high-resolution image is usually read very accurately. Blurry photos, unusual fonts and handwriting are much less reliable.',
       },
     ],
     howToAction: 'Upload your image, select the language, and click Extract Text',
@@ -787,11 +787,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Can I convert JSON back to CSV?',
-        answer: 'Yes. Paste or upload a JSON array and it converts to a CSV file with proper headers.',
+        answer: 'No, this tool only converts CSV to JSON.',
       },
       {
         question: 'How are CSV headers handled in the JSON output?',
-        answer: 'By default, the first row of the CSV is treated as column headers, which become JSON keys. You can toggle this behavior if your CSV has no header row.',
+        answer: 'The first row is always used as the column names, and they become the keys in the JSON output.',
       },
     ],
     howToAction: 'Paste or upload your CSV/JSON, then click Convert',
@@ -807,11 +807,11 @@ const data: Record<string, ToolSeo> = {
     faqs: [
       {
         question: 'Which Markdown syntax is supported?',
-        answer: 'CommonMark and GitHub Flavored Markdown (GFM) are both supported, including tables, task lists, strikethrough, footnotes, and fenced code blocks with syntax highlighting.',
+        answer: 'GitHub Flavored Markdown: headings, lists, tables, task lists, strikethrough, links, images and code blocks are all drawn in the Preview tab.',
       },
       {
         question: 'Can I export my Markdown as a PDF?',
-        answer: 'Yes. Click "Export to PDF" to save a nicely formatted PDF version of your Markdown document.',
+        answer: 'Yes. Click Export PDF to save the rendered document as a PDF (the pages are saved as images).',
       },
     ],
     howToAction: 'Write Markdown in the left pane — the preview updates in real time on the right',
