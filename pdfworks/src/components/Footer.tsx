@@ -3,6 +3,7 @@ import { LogoMark } from '@/components/LogoMark'
 
 const toolCategories = [
   { label: 'PDF Tools', href: '/tools?cat=pdf' },
+  { label: 'Convert Tools', href: '/tools?cat=convert' },
   { label: 'Image Tools', href: '/tools?cat=image' },
   { label: 'Document Tools', href: '/tools?cat=document' },
 ]
