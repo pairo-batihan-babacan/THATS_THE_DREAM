@@ -8,14 +8,15 @@ import {
   readBlogBody,
 } from '@/lib/content'
 
-type Params = { params: { slug: string } }
+type Params = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
   return blogPosts.map(({ slug }) => ({ slug }))
 }
 
-export function generateMetadata({ params }: Params): Metadata {
-  const post = getPost(params.slug)
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params
+  const post = getPost(slug)
   if (!post) return {}
 
   const url = `https://pdfworks.io/blog/${post.slug}`
@@ -39,8 +40,9 @@ export function generateMetadata({ params }: Params): Metadata {
   }
 }
 
-export default function BlogPostPage({ params }: Params) {
-  const post = getPost(params.slug)
+export default async function BlogPostPage({ params }: Params) {
+  const { slug } = await params
+  const post = getPost(slug)
   if (!post) notFound()
 
   const body = readBlogBody(post.slug)

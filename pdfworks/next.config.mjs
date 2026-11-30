@@ -1,9 +1,3 @@
-import path from 'path'
-import { fileURLToPath } from 'url'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-
-/** @type {import('next').NextConfig} */
 // Basic hardening headers, sent with every response.
 //  - X-Frame-Options: other websites cannot put PDFworks inside a frame (clickjacking).
 //  - X-Content-Type-Options: browsers must trust the declared file type, not guess it.
@@ -22,8 +16,10 @@ const securityHeaders = [
   },
 ]
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  poweredByHeader: false, // do not advertise the framework in every response
+  poweredByHeader: false,
+  agentRules: false, // do not generate an AGENTS.md file in the project // do not advertise the framework in every response
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]
   },
@@ -51,20 +47,16 @@ const nextConfig = {
       { source: '/tools/text-to-pdf',    destination: '/tools/markdown-to-pdf',  permanent: false },
     ]
   },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      // qpdf-wasm / pptxgenjs reference Node built-ins that don't exist in the browser.
-      config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, process: false }
-    }
-    // pdfjs-dist optionally requires 'canvas' (Node.js native module) for
-    // server-side rendering. In the browser / worker context we shim it with
-    // an empty object so webpack doesn't throw "module not found".
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      canvas:   path.resolve(__dirname, 'src/lib/canvas-shim.js'),
-      encoding: false,
-    }
-    return config
+  // Turbopack (the default bundler since Next 16).
+  //  - 'canvas': pdf.js optionally requires this Node-only module; in the browser it is an empty stub.
+  //  - fs / path / process: qpdf-wasm and pptxgenjs mention Node built-ins that do not exist in the browser.
+  turbopack: {
+    resolveAlias: {
+      canvas: './src/lib/canvas-shim.js',
+      fs: { browser: './src/lib/canvas-shim.js' },
+      path: { browser: './src/lib/canvas-shim.js' },
+      process: { browser: './src/lib/canvas-shim.js' },
+    },
   },
 }
 

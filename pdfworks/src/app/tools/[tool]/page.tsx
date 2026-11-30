@@ -5,14 +5,15 @@ import { getCategoryById, getToolsByCategory } from '@/lib/tool-categories'
 import { getToolSeo } from '@/lib/seo-data'
 import ToolClient from './ToolClient'
 
-type Props = { params: { tool: string } }
+type Props = { params: Promise<{ tool: string }> }
 
 export function generateStaticParams() {
   return tools.map((t) => ({ tool: t.id }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const tool = getToolById(params.tool)
+  const { tool: toolId } = await params
+  const tool = getToolById(toolId)
   if (!tool) return {}
 
   const seo = getToolSeo(tool.id)
@@ -45,8 +46,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function ToolPage({ params }: Props) {
-  const tool = getToolById(params.tool)
+export default async function ToolPage({ params }: Props) {
+  const { tool: toolId } = await params
+  const tool = getToolById(toolId)
   if (!tool) notFound()
 
   const category = getCategoryById(tool.category)

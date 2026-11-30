@@ -5,8 +5,9 @@ import { getToolById } from '@/lib/tools-registry'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function OgImage({ params }: { params: { tool: string } }) {
-  const tool = getToolById(params.tool)
+export default async function OgImage({ params }: { params: Promise<{ tool: string }> }) {
+  const { tool: toolId } = await params
+  const tool = getToolById(toolId)
   // Unknown addresses get a cheap 404, so nobody can make the server draw images for made-up URLs.
   if (!tool) {
     return new Response('Not found', {

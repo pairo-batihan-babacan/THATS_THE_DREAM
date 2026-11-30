@@ -3687,7 +3687,7 @@ function NumberPagesInterface({
     setProgress(0); setStatusMsg('')
   }, [outputUrl])
 
-  const process = useCallback(async () => {
+  const applyNumbers = useCallback(async () => {
     if (!file) return
     setStage('processing'); setProgress(0); setStatusMsg('')
     try {
@@ -3837,7 +3837,7 @@ function NumberPagesInterface({
                     </div>
                   </div>
 
-                  <button onClick={process}
+                  <button onClick={applyNumbers}
                     className="w-full py-3 rounded-xl text-white text-sm font-bold transition-opacity hover:opacity-90"
                     style={{ background: tool.color, boxShadow: `0 4px 16px rgba(${rgb}, 0.3)` }}>
                     Number {pageCount} Pages
@@ -4169,7 +4169,7 @@ function WatermarkInterface({
     setProgress(0); setStatusMsg('')
   }, [outputUrl])
 
-  const process = useCallback(async () => {
+  const applyWatermark = useCallback(async () => {
     if (!file || !wmText.trim()) return
     setStage('processing'); setProgress(0); setStatusMsg('')
     try {
@@ -4341,7 +4341,7 @@ function WatermarkInterface({
                     <p className="text-[10px] text-gray-600 dark:text-gray-400 mt-1.5">Or drag the ● handle in the preview</p>
                   </div>
 
-                  <button onClick={process} disabled={!wmText.trim()}
+                  <button onClick={applyWatermark} disabled={!wmText.trim()}
                     className="w-full py-3 rounded-xl text-white text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ background: tool.color, boxShadow: `0 4px 16px rgba(${rgb}, 0.3)` }}>
                     Apply to {pageCount} Page{pageCount !== 1 ? 's' : ''}
