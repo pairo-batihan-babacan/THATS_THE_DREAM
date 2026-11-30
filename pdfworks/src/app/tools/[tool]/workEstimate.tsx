@@ -30,27 +30,29 @@ function clock(sec: number): string {
 interface Profile { base: number; perMB: number; perPage: number; note?: string }
 
 const PROFILES: Record<string, Profile> = {
-  'compress-pdf':      { base: 1, perMB: 0.5,  perPage: 0.4 },
-  'flatten-pdf':       { base: 1, perMB: 0.1,  perPage: 0.02 },
-  'pdf-to-word':       { base: 1, perMB: 0.2,  perPage: 0.05 },
-  'pdf-to-excel':      { base: 1, perMB: 0.2,  perPage: 0.05 },
-  'pdf-to-ppt':        { base: 2, perMB: 0.4,  perPage: 0.6 },
-  'pdf-to-jpg':        { base: 1, perMB: 0.3,  perPage: 0.5 },
-  'pdf-ocr':           { base: 6, perMB: 0,    perPage: 4 },
-  'ocr-image-to-text': { base: 6, perMB: 1,    perPage: 0 },
-  'word-to-pdf':       { base: 2, perMB: 1,    perPage: 0.5 },
-  'excel-to-pdf':      { base: 2, perMB: 3,    perPage: 0.5 },
-  'html-to-pdf':       { base: 2, perMB: 3,    perPage: 0.5 },
-  'markdown-to-pdf':   { base: 2, perMB: 3,    perPage: 0.5 },
-  'image-compress':    { base: 0.5, perMB: 0.15, perPage: 0 },
-  'image-resize':      { base: 0.5, perMB: 0.15, perPage: 0 },
-  'image-convert':     { base: 0.5, perMB: 0.15, perPage: 0 },
-  'png-to-jpg':        { base: 0.5, perMB: 0.15, perPage: 0 },
-  'heic-to-jpg':       { base: 1, perMB: 0.5,  perPage: 0 },
-  'jpg-to-pdf':        { base: 0.5, perMB: 0.2, perPage: 0 },
-  'protect-pdf':       { base: 1, perMB: 0.1,  perPage: 0 },
-  'unlock-pdf':        { base: 1, perMB: 0.1,  perPage: 0 },
-  'csv-to-json':       { base: 0.3, perMB: 0.5, perPage: 0 },
+  // measured on a mid-range laptop with 30-400 page files; page-image tools scale with pages
+  'compress-pdf':      { base: 1,   perMB: 0.1,  perPage: 0.15 },
+  'flatten-pdf':       { base: 1,   perMB: 0.1,  perPage: 0.005 },
+  'pdf-to-word':       { base: 1,   perMB: 0.1,  perPage: 0.03 },
+  'pdf-to-excel':      { base: 1,   perMB: 0.1,  perPage: 0.03 },
+  'pdf-to-ppt':        { base: 2,   perMB: 0.08, perPage: 0.2 },
+  'pdf-to-jpg':        { base: 1,   perMB: 0.1,  perPage: 0.25 },
+  'pdf-ocr':           { base: 4,   perMB: 0,    perPage: 4 },        // about 3-5 s per full A4 page
+  'ocr-image-to-text': { base: 5,   perMB: 1,    perPage: 0 },
+  // documents drawn page by page: time follows the amount of content, roughly with file size
+  'word-to-pdf':       { base: 2,   perMB: 500,  perPage: 0 },        // .docx files are small but expand a lot
+  'excel-to-pdf':      { base: 2,   perMB: 150,  perPage: 0 },
+  'html-to-pdf':       { base: 2,   perMB: 170,  perPage: 0 },
+  'markdown-to-pdf':   { base: 2,   perMB: 170,  perPage: 0 },
+  'image-compress':    { base: 0.5, perMB: 0.1,  perPage: 0 },
+  'image-resize':      { base: 0.5, perMB: 0.1,  perPage: 0 },
+  'image-convert':     { base: 0.5, perMB: 0.1,  perPage: 0 },
+  'png-to-jpg':        { base: 0.5, perMB: 0.1,  perPage: 0 },
+  'heic-to-jpg':       { base: 1,   perMB: 0.5,  perPage: 0 },
+  'jpg-to-pdf':        { base: 0.5, perMB: 0.1,  perPage: 0 },
+  'protect-pdf':       { base: 1,   perMB: 0.05, perPage: 0 },
+  'unlock-pdf':        { base: 1,   perMB: 0.05, perPage: 0 },
+  'csv-to-json':       { base: 0.3, perMB: 0.3,  perPage: 0 },
 }
 const DEFAULT_PROFILE: Profile = { base: 1, perMB: 0.1, perPage: 0.02 }
 

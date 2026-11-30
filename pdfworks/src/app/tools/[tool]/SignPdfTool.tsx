@@ -44,6 +44,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
   const [file, setFile] = useState<File | null>(null)
   const [pages, setPages] = useState<PageImg[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadInfo, setLoadInfo] = useState({ done: 0, total: 0 })
   const [loadError, setLoadError] = useState('')
   const [sigs, setSigs] = useState<string[]>([])
   const [placements, setPlacements] = useState<Placement[]>([])
@@ -90,6 +91,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
       const buf = await files[0].arrayBuffer()
       const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       const out: PageImg[] = []
+      setLoadInfo({ done: 0, total: doc.numPages })
       for (let i = 1; i <= doc.numPages; i++) {
         const page = await doc.getPage(i)
         const vp = page.getViewport({ scale: 1 })
@@ -100,6 +102,7 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
         await page.render({ canvasContext: cv.getContext('2d')!, viewport: svp }).promise
         out.push({ src: cv.toDataURL('image/jpeg', 0.92), aspect: svp.width / svp.height })
         page.cleanup()
+        setLoadInfo({ done: i, total: doc.numPages })
       }
       setPages(out)
       doc.destroy()
@@ -393,7 +396,12 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="w-8 h-8 animate-spin text-forest dark:text-mint mx-auto mb-3" />
-            <p className="text-gray-700 dark:text-gray-400 text-sm">Loading PDF…</p>
+            <p className="text-gray-700 dark:text-gray-400 text-sm">
+              {loadInfo.total > 0 ? `Preparing page ${Math.min(loadInfo.done + 1, loadInfo.total)} of ${loadInfo.total}…` : 'Loading PDF…'}
+            </p>
+            {loadInfo.total > 30 && (
+              <p className="text-gray-600 dark:text-gray-500 text-xs mt-1">Long documents take a little while. Everything stays on your device.</p>
+            )}
           </div>
         </div>
       </div>

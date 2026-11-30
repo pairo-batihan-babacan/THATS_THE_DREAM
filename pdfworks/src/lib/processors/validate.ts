@@ -42,8 +42,10 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
   let doc: Awaited<ReturnType<typeof pdfjs.getDocument>['promise']> | null = null
+  // Read through a temporary blob URL so a big file is not copied into the JS heap just to count pages
+  const url = URL.createObjectURL(file)
   try {
-    doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
+    doc = await pdfjs.getDocument({ url, disableAutoFetch: true }).promise
     const pages = doc.numPages
     if (!pages) throw new UserFacingError(`"${file.name}" has no pages.`)
     return pages
@@ -57,6 +59,7 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
     throw new UserFacingError(`"${file.name}" could not be read. The PDF may be damaged or incomplete.`)
   } finally {
     doc?.destroy()
+    URL.revokeObjectURL(url)
   }
 }
 

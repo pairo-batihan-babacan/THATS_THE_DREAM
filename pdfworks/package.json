@@ -9,7 +9,8 @@
     "lint": "next lint",
     "sync-assets": "node scripts/sync-assets.mjs",
     "predev": "node scripts/sync-assets.mjs",
-    "prebuild": "node scripts/sync-assets.mjs"
+    "prebuild": "node scripts/sync-assets.mjs",
+    "postinstall": "node scripts/sync-assets.mjs"
   },
   "dependencies": {
     "@neslinesli93/qpdf-wasm": "^0.3.1",

@@ -433,6 +433,12 @@ async function htmlToPdfBlob(
     }
     flushPage()
 
+    // The full-size layout copy has done its job. Keep it out of the document from here on:
+    // html2canvas clones the whole page for every shot, and cloning this copy each time is what
+    // made big spreadsheets take minutes. (The measured blocks stay usable while detached.)
+    host.remove()
+    cleanups.splice(cleanups.indexOf(host), 1)
+
     const pageCount = pages.reduce((n, p) => n + (p.tall ? Math.max(1, Math.ceil(p.blocks[0].h / CONTENT_H)) : 1), 0)
     if (pageCount > 200) {
       throw new UserFacingError(`This document would be ${pageCount} pages, which is more than can be converted in the browser (200 pages). Split it into smaller parts first.`)
@@ -454,6 +460,7 @@ async function htmlToPdfBlob(
     }
     const pageHost = (els: HTMLElement[]) => {
       const h = document.createElement('div')
+      h.setAttribute('data-pw-host', '1')
       h.style.cssText = `position:fixed;left:-100000px;top:0;width:${PAGE_W}px;pointer-events:none;`
       h.innerHTML = `<style>${PRINT_CSS}</style>${styleTags}<div class="pw-root" style="width:${PAGE_W}px;min-height:${PAGE_H}px;padding:${PAD}px;"></div>`
       const r = h.querySelector('.pw-root') as HTMLElement
@@ -464,6 +471,11 @@ async function htmlToPdfBlob(
     }
     const shot = (r: HTMLElement, y: number) => html2canvas(r, {
       scale: 1.5, backgroundColor: '#ffffff', useCORS: true, x: 0, y, width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, logging: false,
+      // draw from a clone that contains only this page, not the rest of the app and its stylesheets
+      onclone: (doc) => {
+        doc.querySelectorAll('link[rel="stylesheet"], style').forEach((n) => { if (!n.closest('[data-pw-host]')) n.remove() })
+        Array.from(doc.body.children).forEach((c) => { if (!c.hasAttribute('data-pw-host')) c.remove() })
+      },
     })
 
     for (const pg of pages) {
