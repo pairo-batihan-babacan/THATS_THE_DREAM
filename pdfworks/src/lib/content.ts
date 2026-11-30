@@ -143,14 +143,6 @@ export function readFaq(): FaqCategory[] {
   return JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, 'faq.json'), 'utf8'))
 }
 
-export type ContactCard = { title: string; email: string; note: string }
-
-export function readContactCards(): ContactCard[] {
-  return JSON.parse(
-    fs.readFileSync(path.join(CONTENT_DIR, 'contact-cards.json'), 'utf8'),
-  )
-}
-
 /** "2024-03-24" -> "March 24, 2024". Fixed to UTC so the build host's zone
  *  cannot shift a date across a day boundary. */
 export function formatDate(iso: string): string {

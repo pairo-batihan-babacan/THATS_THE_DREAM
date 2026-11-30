@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { SUPPORT_EMAIL } from '@/lib/site'
 import { ShieldCheck, Trash2, Lock, Eye, Server, Mail } from 'lucide-react'
 
 const sections = [
   {
     icon: ShieldCheck,
     title: 'What we collect',
-    body: `We collect only what is necessary to provide the service. Files you choose are processed entirely inside your browser; they are never uploaded to our servers. We do not require you to create an account or provide any personal information to use the tools.`,
+    body: `PDFworks has no accounts and asks for no personal information. The files you choose are processed entirely inside your browser and are never uploaded to our servers.`,
   },
   {
     icon: Trash2,
@@ -18,22 +19,22 @@ const sections = [
   {
     icon: Lock,
     title: 'Security',
-    body: `The site is served over HTTPS/TLS. Since your files never leave your device, there is no file transfer to intercept. Third-party scripts are limited to advertising and are never given access to your files.`,
+    body: `The site is served over HTTPS/TLS. Since your files never leave your device, there is no file transfer to intercept. The only third-party scripts on the site are Google's advertising scripts. They are not sent your files, but they do run on the same page as the tools.`,
   },
   {
     icon: Eye,
     title: 'No tracking or selling',
-    body: `We do not sell, share, or rent your data to any third parties. We do not build profiles of individual users. Basic analytics (page views, tool usage counts) are collected in aggregate and contain no personally identifiable information.`,
+    body: `We do not sell, share or rent any data, we do not create accounts or user profiles, and we run no analytics of our own. Our advertising partner, Google AdSense, may collect information about your visit under its own privacy policy.`,
   },
   {
     icon: Server,
     title: 'Cookies',
-    body: `We use only essential cookies required to operate the site (such as your theme preference). We do not use advertising cookies or third-party tracking pixels.`,
+    body: `Our own site only remembers your light or dark theme in your browser. The ads are served by Google, which may use cookies or similar technology to show and measure ads. You can manage ad personalisation at adssettings.google.com.`,
   },
   {
     icon: Mail,
     title: 'Contact',
-    body: `If you have questions about this privacy policy or how your data is handled, you can reach us at privacy@pdfworks.io. We aim to respond within 48 hours.`,
+    body: `If you have questions about this policy, or want to ask about your data, email ${SUPPORT_EMAIL}.`,
   },
 ]
 
@@ -57,7 +58,7 @@ export default function PrivacyPage() {
             <p className="text-xl leading-9 text-gray-700 dark:text-gray-400 max-w-xl">
               Your files are yours. We process them, never store or share them.
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-500 mt-6">Last updated: March 2026</p>
+            <p className="text-sm text-gray-600 dark:text-gray-500 mt-6">Last updated: November 2026</p>
           </motion.div>
         </div>
       </div>

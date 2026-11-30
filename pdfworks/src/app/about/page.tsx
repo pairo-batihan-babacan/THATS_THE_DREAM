@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, Mail, Github } from 'lucide-react'
 import { categories, totalToolCount } from '@/lib/tool-categories'
+import { SUPPORT_EMAIL } from '@/lib/site'
 
 const SECTION = 'max-w-[1280px] mx-auto px-6 lg:px-20'
 const EYEBROW = 'text-base font-medium tracking-wide text-leaf dark:text-green-300 mb-6'
@@ -25,7 +26,7 @@ const STATS = [
   { value: `${totalToolCount}`, label: 'Tools', sub: 'PDFs, images and documents' },
   { value: `${categories.length}`, label: 'Categories', sub: 'Find what you need in seconds' },
   { value: '0', label: 'Accounts required', sub: 'No sign-up, no email' },
-  { value: '0', label: 'Tracking', sub: 'No analytics cookies, no user profiles' },
+  { value: '0', label: 'Files uploaded', sub: 'Everything stays on your device' },
 ]
 
 const VALUES = [
@@ -233,11 +234,11 @@ export default function AboutPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="mailto:hello@pdfworks.io"
+              href={`mailto:${SUPPORT_EMAIL}`}
               className="inline-flex items-center justify-center gap-3 h-14 px-8 rounded-full bg-mint text-forest font-semibold hover:bg-white transition-colors w-full sm:w-auto"
             >
               <Mail className="w-5 h-5" />
-              hello@pdfworks.io
+              {SUPPORT_EMAIL}
             </a>
             <a
               href="https://github.com/batihub"

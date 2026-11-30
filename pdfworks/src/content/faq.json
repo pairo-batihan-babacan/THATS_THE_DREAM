@@ -12,11 +12,11 @@
       },
       {
         "q": "Do you store any data about me?",
-        "a": "We do not store personal information. We collect anonymous, aggregated usage statistics (page views, tool usage counts) via standard web analytics. No account, email, or identity is ever linked to a job or a file."
+        "a": "No. PDFworks has no accounts and asks for no personal information, and we run no analytics of our own. The only third party on the site is Google, which serves the ads: it may use cookies or similar technology to show and measure them, under Google's own policy. Your files are never part of that, because they never leave your device."
       },
       {
         "q": "What file formats are supported?",
-        "a": "<strong>PDF tools:</strong> .pdf<br>\n<strong>Image tools:</strong> .jpg, .jpeg, .png, .webp, .heic, .gif, .bmp, .tiff, .svg<br>\n<strong>Document tools:</strong> .docx, .doc, .pptx, .ppt, .xlsx, .xls, .csv, .json, .md, .html"
+        "a": "<strong>PDF tools:</strong> .pdf<br> <strong>Image tools:</strong> .jpg, .jpeg, .png, .webp, .gif, .bmp, and .heic or .heif for HEIC to JPG<br> <strong>Document tools:</strong> .docx (Word to PDF), .xlsx and .xls (Excel to PDF), .csv (CSV to JSON), .md (Markdown to PDF) and .html (HTML to PDF). OCR also reads .tiff images."
       }
     ]
   },
@@ -33,19 +33,19 @@
       },
       {
         "q": "I forgot my PDF password. Can PDFWorks recover it?",
-        "a": "No. If you have lost the <em>user</em> (open) password, the content is not recoverable through PDFWorks. AES-256 encryption is strong enough that brute-force recovery of a good password is not feasible. If the file had only an <em>owner</em> (permissions) password and no open password, the <a href=\"/pdf\">Unlock PDF</a> tool can remove it."
+        "a": "No. If you have lost the <em>user</em> (open) password, the content is not recoverable through PDFworks. AES-256 encryption is strong enough that brute-force recovery of a good password is not feasible. The <a href=\"/tools/unlock-pdf\">Unlock PDF</a> tool removes a password you already know, so the file opens without it from then on."
       },
       {
         "q": "Does flattening a PDF redact sensitive content?",
-        "a": "<div class=\"faq-warning\"><strong>No — and this is a common, dangerous misconception.</strong></div>\nFlattening converts interactive elements (form fields, annotations, drawn shapes) into static page content. It does <strong>not</strong> delete any underlying text or images. If you have drawn black boxes over text to \"redact\" it, the text is still in the file after flattening. Anyone can recover it by removing the annotation layer or extracting the text stream with free tools.<br><br>\nTrue redaction requires a tool that <em>permanently deletes</em> the underlying content (such as Adobe Acrobat Pro's Redact feature), followed by flattening, followed by verifying the text is no longer selectable."
+        "a": "<div class=\"faq-warning\"><strong>No — and this is a common, dangerous misconception.</strong></div> Flattening converts interactive elements (form fields, annotations, drawn shapes) into static page content. It does <strong>not</strong> delete any underlying text or images. If you have drawn black boxes over text to \"redact\" it, the text is still in the file after flattening.<br><br> To remove content for good, use the <a href=\"/tools/redact-pdf\">Redact PDF</a> tool: it burns the black boxes into the page and removes what was underneath them. The redacted pages become pictures, so their text can no longer be selected."
       },
       {
         "q": "What metadata does \"Strip Metadata\" remove from PDFs?",
-        "a": "<strong>From PDFs:</strong> author name, creation date, modification date, application name (e.g. \"Microsoft Word 2019\"), operating system info, and custom properties.<br>\n<strong>From images:</strong> EXIF data including GPS coordinates, camera make and model, date taken, photographer name, copyright strings, and thumbnail previews."
+        "a": "<strong>Strip PDF Metadata</strong> removes the author name, creation and modification dates, the application name (for example \"Microsoft Word 2019\"), operating system information and custom properties from a PDF.<br> For photos, use <a href=\"/tools/strip-exif\">Strip EXIF</a>, which removes GPS coordinates, camera make and model, date taken, photographer name, copyright strings and thumbnail previews."
       },
       {
         "q": "Can I convert a scanned PDF to Word?",
-        "a": "It depends. If your PDF was created digitally (from Word, a browser, etc.) it contains actual text and converts accurately. If it is a scanned image of a physical document, the text is embedded as an image and requires OCR first. Use the Document → OCR tool to extract text from scanned images. For best results, ensure the scan is at least 300 DPI and the text is clearly legible."
+        "a": "It depends. If your PDF was created digitally (from Word, a browser, etc.) it contains real text and converts well. A scanned PDF is only pictures of pages, so the converter tells you there is no text to carry over. Use <a href=\"/tools/pdf-ocr\">PDF OCR</a> to read the text from it as a .txt file, which you can paste into a document. For best results, scan at 300 DPI or more with clearly legible text."
       },
       {
         "q": "Why isn't PDF-to-Word conversion perfect?",
@@ -53,7 +53,7 @@
       },
       {
         "q": "Can I merge multiple PDF files?",
-        "a": "Yes. Go to <a href=\"/pdf\">PDF Tools</a> and select \"Merge PDFs\". You can upload multiple PDF files at once and the tool will combine them into a single PDF in the order you upload them. All original pages from each source document are retained."
+        "a": "Yes. Open <a href=\"/tools/merge-pdf\">Merge PDF</a>, add your files, drag them into the order you want and click merge. All pages from each source document are kept."
       }
     ]
   },
@@ -62,15 +62,11 @@
     "items": [
       {
         "q": "Is PDFWorks free to use?",
-        "a": "Yes, PDFWorks is completely free to use. All tools — PDF compression, conversion, merging, image editing, and more — are available at no cost. We cover operating expenses through non-personalised display advertising. There are no watermarks on output files."
+        "a": "Yes, PDFworks is completely free. Every tool is available at no cost, there are no accounts, and nothing is added to your files. We cover our running costs through advertising."
       },
       {
         "q": "Do I need to create an account?",
         "a": "No account is required. You can use every tool on PDFWorks without signing up, providing an email address, or logging in. Simply choose your file, process it, and download the result."
-      },
-      {
-        "q": "How does the Pro token work?",
-        "a": "The Pro token is a one-time payment of $5 that unlocks higher file size limits (up to 50 MB per file) and removes ads for 30 days. Unlike a subscription, it is a single purchase — there is no recurring billing and no account required. The token is linked to your browser session."
       },
       {
         "q": "Does PDFWorks work on mobile?",
@@ -78,19 +74,19 @@
       },
       {
         "q": "Can I process multiple files at once?",
-        "a": "The Merge PDFs tool accepts multiple files simultaneously. All other tools process one file at a time. Batch processing is on our roadmap. Conversions are fast — typically a few seconds per file — so processing files one by one is practical for small batches."
+        "a": "Some tools can: Merge PDF combines several files, JPG to PDF turns several images into one PDF, and the compress, convert and image tools have a batch mode (\"Process multiple files at once\") that handles a list of files one after another. The page-based tools such as Split, Rotate and Organize work on one PDF at a time."
       },
       {
         "q": "Why is my job taking a long time?",
-        "a": "Processing time depends on file size and tool complexity. PDF compression of a 1 MB document completes in seconds. OCR on large files may take up to a minute. The status indicator on each tool page updates automatically — you do not need to refresh."
+        "a": "Processing happens on your own device, so speed depends on its power and on the size of the file. Small files finish in seconds. Large documents, long spreadsheets and scanned pages (OCR) take longer. Before a big job starts the tool shows an estimate, and while it runs it shows the time left. Keep the tab open until it finishes."
       },
       {
         "q": "Is there an API available for developers?",
-        "a": "An API is not publicly available at this time. If you are interested in API access for business use — for example, to integrate PDFWorks tools into your own application — please <a href=\"/contact\">contact us</a> to discuss options."
+        "a": "An API is not publicly available. If you would like to use PDFworks tools in your own application, email us at <a href=\"mailto:support@pdfworks.io\">support@pdfworks.io</a> and tell us what you have in mind."
       },
       {
         "q": "Where can I get help if a tool fails?",
-        "a": "Use the <a href=\"/contact\">Contact</a> page to report a problem. Include the file type, approximate file size, and what you were trying to do. We aim to respond within one business day."
+        "a": "Email <a href=\"mailto:support@pdfworks.io\">support@pdfworks.io</a> or use the <a href=\"/contact\">Contact</a> page. Tell us which tool you used, what happened, and the type and rough size of the file."
       }
     ]
   }

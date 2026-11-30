@@ -4,11 +4,11 @@ import { readFaq } from '@/lib/content'
 export const metadata: Metadata = {
   title: 'FAQ — Frequently Asked Questions',
   description:
-    'Answers to the most common questions about PDFworks: file privacy, deletion policy, supported formats, PDF passwords, and pricing.',
+    'Answers to the most common questions about PDFworks: file privacy, deletion policy, supported formats and PDF passwords.',
   openGraph: {
     title: 'PDFworks FAQ — Frequently Asked Questions',
     description:
-      'File privacy, deletion policy, supported formats, PDF passwords, and pricing — answered.',
+      'File privacy, deletion policy, supported formats and PDF passwords, answered.',
     type: 'website',
     url: 'https://pdfworks.io/faq',
     siteName: 'PDFworks.io',

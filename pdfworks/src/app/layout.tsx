@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import { SUPPORT_EMAIL } from '@/lib/site'
 
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
 const display = Newsreader({ subsets: ['latin'], variable: '--font-display', display: 'swap', style: ['normal', 'italic'] })
@@ -86,6 +87,7 @@ const jsonLd = {
         '@type': 'ImageObject',
         url: 'https://pdfworks.io/icon.svg',
       },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL },
       sameAs: ['https://twitter.com/pdfworksio', 'https://github.com/batihub'],
     },
   ],
