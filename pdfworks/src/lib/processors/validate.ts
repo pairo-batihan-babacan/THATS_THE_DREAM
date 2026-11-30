@@ -6,6 +6,7 @@
  */
 
 /** An error whose message is already written for the end user. */
+import { loadPdfJs } from '@/lib/pdfjs'
 export class UserFacingError extends Error {
   constructor(message: string) {
     super(message)
@@ -39,13 +40,12 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
   if (!text.includes('%PDF-')) {
     throw new UserFacingError(`"${file.name}" doesn't look like a PDF. Choose a real PDF file.`)
   }
-  const pdfjs = await import('pdfjs-dist')
-  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjs = await loadPdfJs()
   let doc: Awaited<ReturnType<typeof pdfjs.getDocument>['promise']> | null = null
   // Read through a temporary blob URL so a big file is not copied into the JS heap just to count pages
   const url = URL.createObjectURL(file)
   try {
-    doc = await pdfjs.getDocument({ isEvalSupported: false, url, disableAutoFetch: true }).promise
+    doc = await pdfjs.getDocument({ url, disableAutoFetch: true }).promise
     const pages = doc.numPages
     if (!pages) throw new UserFacingError(`"${file.name}" has no pages.`)
     return pages
@@ -58,7 +58,7 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
     }
     throw new UserFacingError(`"${file.name}" could not be read. The PDF may be damaged or incomplete.`)
   } finally {
-    doc?.destroy()
+    doc?.loadingTask.destroy()
     URL.revokeObjectURL(url)
   }
 }

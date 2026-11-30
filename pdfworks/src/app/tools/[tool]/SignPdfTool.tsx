@@ -7,6 +7,7 @@ import { useToolDropzone } from './useToolDropzone'
 import {
   Upload, Loader2, CheckCircle, Download, Pen, Plus, Copy, Trash2, ArrowLeft,
 } from 'lucide-react'
+import { loadPdfJs } from '@/lib/pdfjs'
 
 const SignaturePad = dynamic(() => import('@/components/pdf-editor/SignaturePad'), { ssr: false })
 
@@ -86,10 +87,9 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
     setSelectedId(null)
     setDone(false)
     try {
-      const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+      const pdfjsLib = await loadPdfJs()
       const buf = await files[0].arrayBuffer()
-      const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
+      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       const out: PageImg[] = []
       setLoadInfo({ done: 0, total: doc.numPages })
       for (let i = 1; i <= doc.numPages; i++) {
@@ -99,13 +99,13 @@ export default function SignPdfTool({ header }: { header: React.ReactNode }) {
         const svp = page.getViewport({ scale })
         const cv = document.createElement('canvas')
         cv.width = svp.width; cv.height = svp.height
-        await page.render({ canvasContext: cv.getContext('2d')!, viewport: svp }).promise
+        await page.render({ canvas: cv, viewport: svp }).promise
         out.push({ src: cv.toDataURL('image/jpeg', 0.92), aspect: svp.width / svp.height })
         page.cleanup()
         setLoadInfo({ done: i, total: doc.numPages })
       }
       setPages(out)
-      doc.destroy()
+      doc.loadingTask.destroy()
     } catch {
       setLoadError('This PDF could not be opened. It may be damaged or password protected.')
     }

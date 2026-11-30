@@ -7,6 +7,7 @@
  * document and is terminated when the job ends, whether it succeeds, fails or is cancelled.
  */
 import { UserFacingError, validatePdfFile, assertNotEmpty, friendlyError } from './validate'
+import { loadPdfJs } from '@/lib/pdfjs'
 
 export type ProgressFn = (pct: number, msg: string) => void
 
@@ -35,10 +36,9 @@ export async function ocrPdf(file: File, onProgress: ProgressFn): Promise<Blob> 
   await validatePdfFile(file)
 
   onProgress(4, 'Loading PDF renderer…')
-  const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjsLib = await loadPdfJs()
 
-  const pdfDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(await file.arrayBuffer()) }).promise
+  const pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
   const numPages = pdfDoc.numPages
 
   let currentPage = 1
@@ -70,7 +70,7 @@ export async function ocrPdf(file: File, onProgress: ProgressFn): Promise<Blob> 
       const canvas = document.createElement('canvas')
       canvas.width = Math.floor(viewport.width)
       canvas.height = Math.floor(viewport.height)
-      await page.render({ canvasContext: canvas.getContext('2d')!, viewport }).promise
+      await page.render({ canvas: canvas, viewport }).promise
       page.cleanup()
 
       const result = await worker.recognize(canvas)
@@ -90,7 +90,7 @@ export async function ocrPdf(file: File, onProgress: ProgressFn): Promise<Blob> 
     return blob
   } finally {
     await worker.terminate().catch(() => {})
-    pdfDoc.destroy()
+    pdfDoc.loadingTask.destroy()
   }
 }
 

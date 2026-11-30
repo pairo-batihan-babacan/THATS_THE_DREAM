@@ -24,6 +24,7 @@ import { OutputNameField, resolveOutputName } from './outputName'
 import { validateInputs, friendlyError } from '@/lib/processors/validate'
 import { removeDanglingAnnots } from '@/lib/processors/flatten'
 import { WorkEstimate, ProcessingTime, adviceFor } from './workEstimate'
+import { loadPdfJs } from '@/lib/pdfjs'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -1981,16 +1982,15 @@ function ToolFaqSection({ toolId, color }: { toolId: string; color: string }) {
 // ─── Merge PDF Canvas Interface ───────────────────────────────────────────────
 
 async function generatePdfThumb(file: File): Promise<{ thumb: string; pages: number }> {
-  const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjsLib = await loadPdfJs()
   const buf = await file.arrayBuffer()
-  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
   const page = await doc.getPage(1)
   const viewport = page.getViewport({ scale: 0.4 })
   const canvas = document.createElement('canvas')
   canvas.width  = Math.floor(viewport.width)
   canvas.height = Math.floor(viewport.height)
-  await page.render({ canvasContext: canvas.getContext('2d')!, viewport }).promise
+  await page.render({ canvas: canvas, viewport }).promise
   return { thumb: canvas.toDataURL('image/jpeg', 0.75), pages: doc.numPages }
 }
 
@@ -2439,10 +2439,9 @@ async function loadAllPageThumbs(
   file: File,
   onProgress: (done: number, total: number) => void,
 ): Promise<OrgPage[]> {
-  const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjsLib = await loadPdfJs()
   const buf = await file.arrayBuffer()
-  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise
   const pages: OrgPage[] = []
   for (let i = 0; i < doc.numPages; i++) {
     const page = await doc.getPage(i + 1)
@@ -2450,7 +2449,7 @@ async function loadAllPageThumbs(
     const canvas = document.createElement('canvas')
     canvas.width = vp.width
     canvas.height = vp.height
-    await page.render({ canvasContext: canvas.getContext('2d')!, viewport: vp }).promise
+    await page.render({ canvas: canvas, viewport: vp }).promise
     pages.push({ originalIndex: i, thumb: canvas.toDataURL(), rotation: 0, naturalLandscape: vp.width > vp.height })
     onProgress(i + 1, doc.numPages)
   }
@@ -5363,10 +5362,9 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
       setLoading(false)
 
       // ── Step 2: pdfjs-dist → render page images + widget rects (progressive) ──
-      const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+      const pdfjsLib = await loadPdfJs()
 
-      const pdfJs = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
+      const pdfJs = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       const imgs: string[] = []
       const widgets: FieldWidget[] = []
 
@@ -5378,7 +5376,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
         const vp = page.getViewport({ scale })
         const cv = document.createElement('canvas')
         cv.width = vp.width; cv.height = vp.height
-        await page.render({ canvasContext: cv.getContext('2d')!, viewport: vp }).promise
+        await page.render({ canvas: cv, viewport: vp }).promise
         imgs.push(cv.toDataURL('image/png'))
         setPageImages([...imgs])  // show each page as it finishes rendering
 
@@ -5407,7 +5405,7 @@ function PdfFormFillerInterface({ tool, category }: { tool: Tool; category: Tool
         page.cleanup()
       }
 
-      await pdfJs.destroy()
+      await pdfJs.loadingTask.destroy()
       setFieldWidgets(widgets)
 
     } catch { setNoFields(true); setLoading(false) }
@@ -5737,10 +5735,9 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
     if (!files[0]) return
     setFile(files[0]); setLoading(true); setBoxes([]); setDone(false)
     try {
-      const pdfjsLib = await import('pdfjs-dist')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+      const pdfjsLib = await loadPdfJs()
       const buf = await files[0].arrayBuffer()
-      const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf) }).promise
+      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
       setNumPages(doc.numPages)
       const imgs: string[] = []
       for (let i = 1; i <= doc.numPages; i++) {
@@ -5750,11 +5747,11 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
         const svp = page.getViewport({ scale })
         const cv = document.createElement('canvas')
         cv.width = svp.width; cv.height = svp.height
-        await page.render({ canvasContext: cv.getContext('2d')!, viewport: svp }).promise
+        await page.render({ canvas: cv, viewport: svp }).promise
         imgs.push(cv.toDataURL('image/jpeg', 0.9))
         page.cleanup()
       }
-      setPageImages(imgs); doc.destroy()
+      setPageImages(imgs); doc.loadingTask.destroy()
     } catch { /* ignore */ }
     setLoading(false)
   }, [])
@@ -5799,9 +5796,8 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
     try {
       const [{ PDFDocument, rgb }, pdfjsLib] = await Promise.all([
         import('pdf-lib'),
-        import('pdfjs-dist'),
+        loadPdfJs(),
       ])
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
       const originalBuf = await file.arrayBuffer()
 
@@ -5824,7 +5820,7 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
       const interBytes = await interDoc.save()
 
       // Step 2: Render each redacted page as a high-res JPEG via PDF.js (text is destroyed)
-      const pdfJsDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(interBytes) }).promise
+      const pdfJsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(interBytes) }).promise
       const pageImageMap = new Map<number, string>()
       for (const pageIdx of redactedPageIndexes) {
         const pdfJsPage = await pdfJsDoc.getPage(pageIdx + 1)
@@ -5833,11 +5829,11 @@ function RedactPdfInterface({ tool, category }: { tool: Tool; category: ToolCate
         const svp = pdfJsPage.getViewport({ scale })
         const cv = document.createElement('canvas')
         cv.width = svp.width; cv.height = svp.height
-        await pdfJsPage.render({ canvasContext: cv.getContext('2d')!, viewport: svp }).promise
+        await pdfJsPage.render({ canvas: cv, viewport: svp }).promise
         pageImageMap.set(pageIdx, cv.toDataURL('image/jpeg', 0.92))
         pdfJsPage.cleanup()
       }
-      pdfJsDoc.destroy()
+      pdfJsDoc.loadingTask.destroy()
 
       // Step 3: Build final PDF by assembling pages from scratch
       // Redacted pages become fresh image-only pages (content streams gone entirely).

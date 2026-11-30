@@ -7,6 +7,7 @@
  */
 
 import { UserFacingError } from './validate'
+import { loadPdfJs } from '@/lib/pdfjs'
 export type ProgressFn = (pct: number, msg: string) => void
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -18,12 +19,11 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0))
 // ─── pdf.js helpers ──────────────────────────────────────────────────────────
 
 async function openPdfJs(file: File) {
-  const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjsLib = await loadPdfJs()
   const data = new Uint8Array(await file.arrayBuffer())
   let doc
   try {
-    doc = await pdfjsLib.getDocument({ isEvalSupported: false, data }).promise
+    doc = await pdfjsLib.getDocument({ data }).promise
   } catch (e) {
     if ((e as { name?: string }).name === 'PasswordException') {
       throw new Error('This PDF is password-protected. Unlock it first with the Unlock PDF tool.')
@@ -217,7 +217,7 @@ export async function pdfToJpg(file: File, onProgress: ProgressFn): Promise<Blob
     const ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    await page.render({ canvasContext: ctx, viewport: vp }).promise
+    await page.render({ canvas, viewport: vp }).promise
     const blob = await new Promise<Blob>((res, rej) =>
       canvas.toBlob((b) => (b ? res(b) : rej(new Error('Image export failed'))), 'image/jpeg', 0.9),
     )
@@ -616,11 +616,10 @@ export async function unlockPdf(file: File, password: string, onProgress: Progre
   const input = new Uint8Array(await file.arrayBuffer())
 
   // Check the password with pdf.js first: it reports wrong passwords reliably.
-  const pdfjsLib = await import('pdfjs-dist')
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+  const pdfjsLib = await loadPdfJs()
   try {
-    const probe = await pdfjsLib.getDocument({ isEvalSupported: false, data: input.slice(), password }).promise
-    await probe.destroy()
+    const probe = await pdfjsLib.getDocument({ data: input.slice(), password }).promise
+    await probe.loadingTask.destroy()
   } catch (e) {
     const err = e as { name?: string; code?: number }
     if (err.name === 'PasswordException') {

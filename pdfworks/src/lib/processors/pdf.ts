@@ -7,6 +7,7 @@
  * yields between pages with setTimeout(0) to keep the UI responsive.
  */
 
+import { loadPdfJs } from '@/lib/pdfjs'
 export type ProgressFn = (pct: number, msg: string) => void
 
 // ─── Worker helpers ───────────────────────────────────────────────────────────
@@ -79,11 +80,10 @@ export async function compressPdf(
   onProgress(3, 'Loading PDF…')
 
   const [pdfjsLib, { PDFDocument }] = await Promise.all([
-    import('pdfjs-dist'),
+    loadPdfJs(),
     import('pdf-lib'),
   ])
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
   const originalBuffer = await file.arrayBuffer()
   // bestU8 starts as the original — output can never exceed this size
@@ -122,7 +122,7 @@ export async function compressPdf(
 
     onProgress(22, 'Scanning page dimensions…')
     try {
-      const srcDoc   = await pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(originalBuffer) }).promise
+      const srcDoc   = await pdfjsLib.getDocument({ data: new Uint8Array(originalBuffer) }).promise
       const numPages = srcDoc.numPages
       const outDoc   = await PDFDocument.create()
 
@@ -140,7 +140,7 @@ export async function compressPdf(
         canvas.height   = Math.floor(viewport.height)
         const ctx       = canvas.getContext('2d')!
 
-        await page.render({ canvasContext: ctx, viewport }).promise
+        await page.render({ canvas, viewport }).promise
         await new Promise<void>((r) => setTimeout(r, 0))
 
         const jpgBlob = await new Promise<Blob>((res, rej) =>
@@ -308,7 +308,7 @@ export async function pdfToPptx(file: File, onProgress: ProgressFn): Promise<Blo
   onProgress(3, 'Loading PDF…')
 
   const [pdfjsLib, pptxMod] = await Promise.all([
-    import('pdfjs-dist'),
+    loadPdfJs(),
     // Package entry: its "browser" field stubs the Node-only fs/https imports.
     import('pptxgenjs'),
   ])
@@ -317,10 +317,9 @@ export async function pdfToPptx(file: File, onProgress: ProgressFn): Promise<Blo
   for (let i = 0; i < 3 && typeof PptxGenJS !== 'function'; i++) PptxGenJS = PptxGenJS?.default
   if (typeof PptxGenJS !== 'function') throw new Error('Could not load the PowerPoint builder.')
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 
   const buf = new Uint8Array(await file.arrayBuffer())
-  const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise
   const numPages = doc.numPages
   if (numPages > 200) throw new Error('This PDF has more than 200 pages — please split it first.')
 
@@ -341,7 +340,7 @@ export async function pdfToPptx(file: File, onProgress: ProgressFn): Promise<Blo
     const ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    await page.render({ canvasContext: ctx, viewport }).promise
+    await page.render({ canvas, viewport }).promise
 
     const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
     // Free the canvas bitmap immediately — important for long documents.

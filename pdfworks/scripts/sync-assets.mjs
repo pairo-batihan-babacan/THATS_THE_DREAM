@@ -11,7 +11,7 @@ const pub = (p) => resolve(root, 'public', p)
 
 const files = [
   // PDF rendering worker (must match the installed pdfjs-dist version)
-  ['pdfjs-dist/build/pdf.worker.min.js', 'pdf.worker.min.js'],
+  ['pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'pdf.worker.min.mjs'],
   // OCR engine: worker, WebAssembly core variants (LSTM) and English language data
   ['tesseract.js/dist/worker.min.js', 'tesseract/worker.min.js'],
   ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract/core/tesseract-core-lstm.wasm.js'],
