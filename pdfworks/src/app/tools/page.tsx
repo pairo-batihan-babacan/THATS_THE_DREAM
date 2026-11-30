@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { Suspense, useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, X, SlidersHorizontal } from 'lucide-react'
 import { categories, totalToolCount } from '@/lib/tool-categories'
@@ -10,18 +11,15 @@ import { ToolCard, TOOL_GRID, TOOLS_CONTAINER } from './_components/ToolCard'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function AllToolsPage() {
-  const [query, setQuery]         = useState('')
-  const [activeCat, setActiveCat] = useState('all')
+interface ViewProps {
+  activeCat: string
+  query: string
+  onQueryChange: (value: string) => void
+  onCategoryChange: (category: string) => void
+  onClear: () => void
+}
 
-  // Pre-select category / query from URL params (e.g. links from homepage/navbar)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const cat = params.get('cat')
-    const q   = params.get('q')
-    if (cat && categories.some((c) => c.id === cat)) setActiveCat(cat)
-    if (q) setQuery(q)
-  }, [])
+function AllToolsView({ activeCat, query, onQueryChange, onCategoryChange, onClear }: ViewProps) {
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -74,12 +72,12 @@ export default function AllToolsPage() {
             autoComplete="off"
             placeholder={`Search ${totalToolCount} tools by name or description…`}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQueryChange(e.target.value)}
             aria-label="Search tools" className="w-full h-14 pl-14 pr-14 bg-sage dark:bg-gray-900 rounded-full text-gray-900 dark:text-gray-50 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-leaf text-base"
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
+              onClick={() => onQueryChange('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
               aria-label="Clear search"
             >
@@ -103,7 +101,7 @@ export default function AllToolsPage() {
         >
           {/* "All" pill */}
           <button
-            onClick={() => setActiveCat('all')}
+            onClick={() => onCategoryChange('all')}
             className={`flex-shrink-0 inline-flex items-center gap-2 h-12 px-6 rounded-full text-base font-semibold transition-colors ${
               activeCat === 'all'
                 ? 'bg-forest text-gray-50 dark:bg-mint dark:text-gray-950'
@@ -125,7 +123,7 @@ export default function AllToolsPage() {
           {categories.map((cat) => (
             <button
               key={cat.id}
-              onClick={() => setActiveCat(cat.id)}
+              onClick={() => onCategoryChange(cat.id)}
               className={`flex-shrink-0 inline-flex items-center gap-2 h-12 px-6 rounded-full text-base font-semibold transition-colors ${
                 activeCat === cat.id
                   ? 'bg-forest text-gray-50 dark:bg-mint dark:text-gray-950'
@@ -172,7 +170,7 @@ export default function AllToolsPage() {
 
           {(query || activeCat !== 'all') && (
             <button
-              onClick={() => { setQuery(''); setActiveCat('all') }}
+              onClick={onClear}
               className="text-xs font-medium text-leaf dark:text-green-300 hover:underline transition-colors"
             >
               Clear filters
@@ -217,7 +215,7 @@ export default function AllToolsPage() {
             </p>
             <p className="text-gray-500 dark:text-gray-600 text-sm mb-5">Try a different keyword or clear the search.</p>
             <button
-              onClick={() => { setQuery(''); setActiveCat('all') }}
+              onClick={onClear}
               className="text-sm font-semibold text-leaf dark:text-green-300 hover:underline transition-colors"
             >
               Show all tools
@@ -226,5 +224,85 @@ export default function AllToolsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+// ─── The address is the source of truth ──────────────────────────────────────
+// The category and the search text live in the URL (?cat=pdf&q=merge). Footer, navbar, home page
+// and Google links all point here with those parameters, and they must work even when this page
+// is already open: following such a link only changes the URL, so the page has to react to it.
+
+function urlFor(pathname: string, cat: string, q: string): string {
+  const params = new URLSearchParams()
+  if (cat !== 'all') params.set('cat', cat)
+  if (q.trim()) params.set('q', q.trim())
+  const qs = params.toString()
+  return qs ? `${pathname}?${qs}` : pathname
+}
+
+function AllToolsRouter() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const catParam = searchParams.get('cat')
+  const urlQuery = searchParams.get('q') ?? ''
+  const activeCat = catParam && categories.some((c) => c.id === catParam) ? catParam : 'all'
+
+  // What the user is typing. It follows the URL when the URL changes from outside (a link, the
+  // back button), but never gets overwritten by the echo of its own typing.
+  const [query, setQuery] = useState(urlQuery)
+  const lastWritten = useRef(urlQuery.trim())
+
+  useEffect(() => {
+    if (urlQuery.trim() !== lastWritten.current) {
+      lastWritten.current = urlQuery.trim()
+      setQuery(urlQuery)
+    }
+  }, [urlQuery])
+
+  // Typing updates the address shortly after the user pauses (replace: no history entry per key)
+  useEffect(() => {
+    const typed = query.trim()
+    if (typed === lastWritten.current) return
+    const t = setTimeout(() => {
+      lastWritten.current = typed
+      router.replace(urlFor(pathname, activeCat, typed), { scroll: false })
+    }, 350)
+    return () => clearTimeout(t)
+  }, [query, activeCat, pathname, router])
+
+  const onCategoryChange = useCallback(
+    (cat: string) => router.push(urlFor(pathname, cat, query), { scroll: false }),
+    [router, pathname, query],
+  )
+  const onClear = useCallback(() => {
+    lastWritten.current = ''
+    setQuery('')
+    router.push(pathname, { scroll: false })
+  }, [router, pathname])
+
+  return (
+    <AllToolsView
+      activeCat={activeCat}
+      query={query}
+      onQueryChange={setQuery}
+      onCategoryChange={onCategoryChange}
+      onClear={onClear}
+    />
+  )
+}
+
+const noop = () => {}
+
+export default function AllToolsPage() {
+  // The fallback is the full, unfiltered page, so the server-rendered HTML (what search engines
+  // read) still lists every tool; the live version takes over once it knows the address.
+  return (
+    <Suspense
+      fallback={<AllToolsView activeCat="all" query="" onQueryChange={noop} onCategoryChange={noop} onClear={noop} />}
+    >
+      <AllToolsRouter />
+    </Suspense>
   )
 }
