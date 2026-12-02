@@ -490,6 +490,30 @@ const data: Record<string, ToolSeo> = {
     howToAction: 'Upload your Word file and click Convert to PDF',
   },
 
+  'ppt-to-pdf': {
+    metaDescription:
+      'Convert PowerPoint presentations (.pptx) to PDF online — one PDF page per slide. Free PPT to PDF converter that runs in your browser: no upload, no signup.',
+    keywords: [
+      'ppt to pdf', 'pptx to pdf', 'convert powerpoint to pdf', 'powerpoint to pdf free',
+      'ppt to pdf online', 'presentation to pdf',
+    ],
+    faqs: [
+      {
+        question: 'Will the PDF look exactly like my slides?',
+        answer: 'Close for most decks: text, shapes, pictures, tables and backgrounds are drawn for you. Charts, SmartArt, gradients, animations and fonts that are not on your device may look different. For a pixel-perfect result, use Save as PDF in PowerPoint.',
+      },
+      {
+        question: 'Is my presentation uploaded to a server?',
+        answer: 'No. The conversion runs entirely in your browser, so your file never leaves your device.',
+      },
+      {
+        question: 'Can I convert older .ppt files?',
+        answer: 'Only .pptx (PowerPoint 2007 and newer). Re-save older .ppt files as .pptx in PowerPoint first.',
+      },
+    ],
+    howToAction: 'Upload your PowerPoint file and click Convert to PDF',
+  },
+
   'pdf-to-ppt': {
     metaDescription:
       'Convert PDF to a PowerPoint presentation (.pptx) — one slide per page, layout preserved exactly. Free PDF to PowerPoint converter that runs in your browser: no upload, no signup.',

@@ -59,6 +59,9 @@ function getAccept(tool: Tool): Accept {
     'word-to-pdf': {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
     },
+    'ppt-to-pdf': {
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+    },
     'excel-to-pdf': {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
       'application/vnd.ms-excel': ['.xls'],
@@ -164,14 +167,14 @@ const SIZE_CHANGE_TOOLS = new Set([
 // Tools that support batch mode (one input file → one output file)
 const BATCH_SUPPORTED = new Set([
   'compress-pdf', 'flatten-pdf', 'pdf-to-ppt',
-  'pdf-to-word', 'word-to-pdf', 'excel-to-pdf', 'pdf-to-excel',
+  'pdf-to-word', 'word-to-pdf', 'excel-to-pdf', 'ppt-to-pdf', 'pdf-to-excel',
   'image-compress', 'image-resize', 'image-convert',
   'png-to-jpg', 'heic-to-jpg',
 ])
 
 // Conversion tools — all run in the browser via lib/processors/convert.ts
 const CONVERT_TOOLS = new Set([
-  'word-to-pdf', 'excel-to-pdf',
+  'word-to-pdf', 'excel-to-pdf', 'ppt-to-pdf',
   'pdf-to-word', 'pdf-to-jpg', 'jpg-to-pdf',
   'html-to-pdf', 'markdown-to-pdf',
   'csv-to-json',
@@ -193,6 +196,7 @@ async function runConvertTool(
   switch (toolId) {
     case 'word-to-pdf':      return c.wordToPdf(f, onProgress)
     case 'excel-to-pdf':     return c.excelToPdf(f, onProgress)
+    case 'ppt-to-pdf':       return (await import('@/lib/processors/pptx')).pptxToPdf(f, onProgress)
     case 'pdf-to-word':      return c.pdfToWord(f, onProgress)
     case 'pdf-to-excel':     return c.pdfToExcel(f, onProgress)
     case 'pdf-to-jpg':       return c.pdfToJpg(f, onProgress)
@@ -603,7 +607,7 @@ function ToolOptions({
 // ─── How To section ───────────────────────────────────────────────────────────
 
 const NO_OPTIONS_TOOLS = [
-  'pdf-to-word', 'word-to-pdf', 'pdf-to-ppt', 'pdf-to-excel', 'excel-to-pdf',
+  'pdf-to-word', 'word-to-pdf', 'pdf-to-ppt', 'ppt-to-pdf', 'pdf-to-excel', 'excel-to-pdf',
   'pdf-to-jpg', 'jpg-to-pdf', 'html-to-pdf', 'markdown-to-pdf',
   'heic-to-jpg', 'png-to-jpg', 'strip-exif', 'strip-metadata', 'flatten-pdf',
   'csv-to-json', 'ocr-image-to-text',
@@ -614,6 +618,7 @@ function getHowToSteps(tool: Tool): { title: string; description: string }[] {
     tool.category === 'image' ? 'image'
     : tool.id === 'word-to-pdf' ? 'Word document'
     : tool.id === 'excel-to-pdf' ? 'Excel spreadsheet'
+    : tool.id === 'ppt-to-pdf' ? 'PowerPoint presentation'
     : tool.id === 'csv-to-json' ? 'CSV file'
     : 'PDF'
 
@@ -6020,6 +6025,7 @@ function PdfConverterHub({ tool, category }: { tool: Tool; category: ToolCategor
   const converters = [
     { id: 'word-to-pdf',   icon: 'FileText',   label: 'Word → PDF',   desc: 'Convert .docx to PDF',                color: '#256243' },
     { id: 'pdf-to-ppt',    icon: 'FileText',   label: 'PDF → PPT',    desc: 'Turn each PDF page into a slide',       color: '#256243' },
+    { id: 'ppt-to-pdf',    icon: 'FileText',   label: 'PPT → PDF',    desc: 'Convert .pptx slides to PDF',           color: '#256243' },
     { id: 'excel-to-pdf',  icon: 'FileText',   label: 'Excel → PDF',  desc: 'Convert .xlsx / .xls to PDF',           color: '#256243' },
     { id: 'pdf-to-word',   icon: 'FileText',   label: 'PDF → Word',   desc: 'Extract PDF content to .docx',          color: '#256243' },
     { id: 'pdf-to-jpg',    icon: 'ImageIcon',  label: 'PDF → Images', desc: 'Export each page as a JPEG image',       color: '#256243' },

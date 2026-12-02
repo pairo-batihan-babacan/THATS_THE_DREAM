@@ -64,13 +64,16 @@ export async function validatePdfFile(file: File, opts: { allowEncrypted?: boole
 }
 
 /** Office files (.docx / .xlsx) are ZIP containers; old .xls files use the OLE signature. */
-export async function validateOfficeFile(file: File, kind: 'docx' | 'xlsx'): Promise<void> {
+export async function validateOfficeFile(file: File, kind: 'docx' | 'xlsx' | 'pptx'): Promise<void> {
   assertNotEmpty(file)
   const h = await head(file, 8)
   const zip = startsWith(h, [0x50, 0x4b, 0x03, 0x04])
   const ole = startsWith(h, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
   if (kind === 'docx' && !zip) {
     throw new UserFacingError(`"${file.name}" isn't a valid .docx document. Older .doc files need to be re-saved as .docx first.`)
+  }
+  if (kind === 'pptx' && !zip) {
+    throw new UserFacingError(`"${file.name}" isn't a valid .pptx presentation. Older .ppt files need to be re-saved as .pptx first.`)
   }
   if (kind === 'xlsx' && !zip && !ole && !/\.(csv|tsv)$/i.test(file.name)) {
     throw new UserFacingError(`"${file.name}" isn't a valid Excel spreadsheet (.xlsx or .xls).`)
@@ -125,6 +128,7 @@ export async function validateInputs(toolId: string, files: File[]): Promise<voi
     if (PDF_INPUT_TOOLS.has(toolId)) await validatePdfFile(f)
     else if (toolId === 'unlock-pdf') await validatePdfFile(f, { allowEncrypted: true })
     else if (toolId === 'word-to-pdf') await validateOfficeFile(f, 'docx')
+    else if (toolId === 'ppt-to-pdf') await validateOfficeFile(f, 'pptx')
     else if (toolId === 'excel-to-pdf') await validateOfficeFile(f, 'xlsx')
     else if (toolId === 'csv-to-json') {
       assertNotEmpty(f)

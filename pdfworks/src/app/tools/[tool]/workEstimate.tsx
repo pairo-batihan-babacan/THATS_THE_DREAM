@@ -41,6 +41,7 @@ const PROFILES: Record<string, Profile> = {
   'ocr-image-to-text': { base: 5,   perMB: 1,    perPage: 0 },
   // documents drawn page by page: time follows the amount of content, roughly with file size
   'word-to-pdf':       { base: 2,   perMB: 500,  perPage: 0 },        // .docx files are small but expand a lot
+  'ppt-to-pdf':        { base: 3,   perMB: 2,    perPage: 0 },
   'excel-to-pdf':      { base: 2,   perMB: 150,  perPage: 0 },
   'html-to-pdf':       { base: 2,   perMB: 170,  perPage: 0 },
   'markdown-to-pdf':   { base: 2,   perMB: 170,  perPage: 0 },
@@ -59,6 +60,7 @@ const DEFAULT_PROFILE: Profile = { base: 1, perMB: 0.1, perPage: 0.02 }
 /** Notes that matter to the user before they start (the output is a picture, etc.). */
 const TOOL_NOTES: Record<string, string> = {
   'word-to-pdf': 'The pages are drawn as images, so the text in the PDF cannot be selected or searched.',
+  'ppt-to-pdf': 'Slides are drawn as pictures, so the text in the PDF cannot be selected. Charts, SmartArt and special fonts may not look exactly like PowerPoint.',
   'excel-to-pdf': 'The pages are drawn as images, so the text in the PDF cannot be selected or searched.',
   'html-to-pdf': 'The pages are drawn as images, so the text in the PDF cannot be selected or searched.',
   'markdown-to-pdf': 'The pages are drawn as images, so the text in the PDF cannot be selected or searched.',

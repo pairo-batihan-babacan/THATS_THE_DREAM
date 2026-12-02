@@ -214,6 +214,16 @@ export const tools: Tool[] = [
     route: '/tools/word-to-pdf',
   },
   {
+    id: 'ppt-to-pdf',
+    name: 'PPT to PDF',
+    description: 'Convert PowerPoint slides to PDF — runs in your browser',
+    category: 'convert',
+    icon: 'Presentation',
+    color: '#256243',
+    comingSoon: false,
+    route: '/tools/ppt-to-pdf',
+  },
+  {
     id: 'pdf-to-ppt',
     name: 'PDF to PowerPoint',
     description: 'Convert PDFs to PowerPoint slides — runs in your browser',

@@ -34,6 +34,7 @@ const navData: NavCategory[] = [
       { label: 'PDF Converter',      slug: 'pdf-converter'     },
       { label: 'PDF OCR',            slug: 'pdf-ocr'           },
       { label: 'PDF to PPT',         slug: 'pdf-to-ppt'        },
+      { label: 'PPT to PDF',         slug: 'ppt-to-pdf'        },
       { label: 'JPG to PDF',         slug: 'jpg-to-pdf'        },
       { label: 'PDF to JPG',         slug: 'pdf-to-jpg'        },
       { label: 'Excel to PDF',       slug: 'excel-to-pdf'      },
