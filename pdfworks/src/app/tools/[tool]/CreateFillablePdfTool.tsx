@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { loadPdfJs } from '@/lib/pdfjs'
+import type { PDFField, PDFFont, PDFOperator, PDFTextField, PDFWidgetAnnotation } from 'pdf-lib'
 
 // Turns an ordinary PDF into a fillable form: the user places text boxes,
 // checkboxes and dropdowns over the page, and pdf-lib writes them as real
@@ -36,6 +37,20 @@ interface Field {
   required: boolean
   fontSize: number // 0 = auto
   options: string[] // dropdown choices
+  hint: string      // faded text shown inside the box until it is filled
+  nameTouched: boolean // false while the name still follows the hint
+}
+
+// Field types that show the hint as faded text inside the box
+const HINT_IN_BOX: FieldType[] = ['text', 'multiline', 'date', 'dropdown']
+
+/** Keep only characters the built-in Helvetica can draw (ş → s, ğ → g, ı → i, …) */
+function drawable(s: string, encode: (t: string) => unknown): string {
+  return Array.from(s).map((ch) => {
+    try { encode(ch); return ch } catch { /* fall through */ }
+    const plain = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').replace('ı', 'i')
+    try { encode(plain); return plain } catch { return '' }
+  }).join('')
 }
 
 type Corner = 'nw' | 'ne' | 'sw' | 'se'
@@ -71,6 +86,7 @@ export default function CreateFillablePdfTool({
   const [error, setError] = useState('')
   const [fields, setFields] = useState<Field[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null) // box whose hint is being typed in place
   const [highlight, setHighlight] = useState(true)
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
@@ -197,11 +213,19 @@ export default function CreateFillablePdfTool({
       required: false,
       fontSize: 0,
       options: type === 'dropdown' ? ['Option 1', 'Option 2', 'Option 3'] : [],
+      hint: type === 'date' ? 'mm/dd/yyyy' : '',
+      nameTouched: false,
     }
     setFields((prev) => [...prev, field])
     setSelectedId(field.id)
-    requestAnimationFrame(() => fieldRefs.current[field.id]?.focus({ preventScroll: true }))
+    // Text-like boxes open straight into "type the hint" mode
+    if (type === 'checkbox') requestAnimationFrame(() => fieldRefs.current[field.id]?.focus({ preventScroll: true }))
+    else setEditingId(field.id)
   }
+
+  /** Change the hint; the field name follows it until the user renames the field */
+  const setHint = (f: Field, hint: string) =>
+    update(f.id, f.nameTouched || !hint.trim() ? { hint } : { hint, name: hint.trim().slice(0, 60) })
 
   const update = (id: string, patch: Partial<Field>) =>
     setFields((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)))
@@ -218,6 +242,7 @@ export default function CreateFillablePdfTool({
       ...selected,
       id: uid(),
       name: nextName(selected.type),
+      nameTouched: true,
       y: clamp(selected.y + selected.h + 0.01, 0, 1 - selected.h),
       options: [...selected.options],
     }
@@ -323,6 +348,9 @@ export default function CreateFillablePdfTool({
       case 'Backspace':
         e.preventDefault(); removeSelected(); return
       case 'Escape': setSelectedId(null); return
+      case 'Enter':
+        if (f.type !== 'checkbox') { e.preventDefault(); setEditingId(f.id) }
+        return
       default: return
     }
     e.preventDefault()
@@ -335,9 +363,53 @@ export default function CreateFillablePdfTool({
     setSaving(true)
     setError('')
     try {
-      const { PDFDocument, PDFName, PDFString, rgb, degrees } = await import('pdf-lib')
+      const L = await import('pdf-lib')
+      const { PDFDocument, PDFName, PDFHexString, rgb, degrees } = L
       const pdfDoc = await PDFDocument.load(await file.arrayBuffer())
       const form = pdfDoc.getForm()
+      const font = form.getDefaultFont()
+
+      // Appearance = pdf-lib's normal empty box + the hint in light grey. Viewers show this
+      // until the field is filled; typing replaces it with the real value.
+      const hintAppearance = (hint: string, fixedSize: number, multiline: boolean) =>
+        (field: PDFTextField, widget: PDFWidgetAnnotation, f: PDFFont) => {
+          const base = L.defaultTextFieldAppearanceProvider(field, widget, f)
+          const baseOps = Array.isArray(base) ? base : (base as { normal: PDFOperator[] }).normal
+          const rect = widget.getRectangle()
+          const rotation = L.reduceRotation(widget.getAppearanceCharacteristics()?.getRotation())
+          const { width, height } = L.adjustDimsForRotation(rect, rotation)
+          const text = drawable(hint, (t) => f.encodeText(t))
+          if (!text.trim()) return baseOps
+          let size = fixedSize || (multiline ? 10 : Math.min(Math.max(height * 0.6, 6), 12))
+          while (size > 5 && f.widthOfTextAtSize(text, size) > width - 6) size -= 0.5
+          const y = multiline ? height - 3 - size : (height - size) / 2 + size * 0.22
+          return [
+            L.pushGraphicsState(), ...baseOps, L.popGraphicsState(),
+            L.pushGraphicsState(),
+            ...L.rotateInPlace({ ...rect, rotation }),
+            L.beginText(),
+            L.setFillingRgbColor(0.56, 0.6, 0.66),
+            L.setFontAndSize(f.name, size),
+            L.moveText(3, y),
+            L.showText(f.encodeText(text)),
+            L.endText(),
+            L.popGraphicsState(),
+          ]
+        }
+
+      /** Acrobat / Reader: show the hint in grey while the field is empty, black text once typing starts */
+      const setActions = (tf: PDFTextField, hint: string, isDate: boolean) => {
+        const date = (fn: string) => (isDate ? ` ${fn}("mm/dd/yyyy");` : '')
+        const format = hint
+          ? `if (event.value == "") { event.value = ${JSON.stringify(hint)}; event.target.textColor = color.ltGray; } else { event.target.textColor = color.black;${date('AFDate_FormatEx')} }`
+          : date('AFDate_FormatEx').trim()
+        const keystroke = hint ? `event.target.textColor = color.black;${date('AFDate_KeystrokeEx')}` : date('AFDate_KeystrokeEx').trim()
+        if (!format && !keystroke) return
+        tf.acroField.dict.set(PDFName.of('AA'), pdfDoc.context.obj({
+          F: { S: 'JavaScript', JS: PDFHexString.fromText(format) },
+          K: { S: 'JavaScript', JS: PDFHexString.fromText(keystroke) },
+        }))
+      }
       const docPages = pdfDoc.getPages()
       const used = new Set(form.getFields().map((f) => f.getName()))
       const uniqueName = (raw: string) => {
@@ -374,32 +446,34 @@ export default function CreateFillablePdfTool({
           ...(highlight ? { backgroundColor: rgb(0.9, 0.94, 1) } : {}),
         }
         const name = uniqueName(f.name)
+        const hint = f.hint.trim()
 
+        let created: PDFField
         if (f.type === 'checkbox') {
           const cb = form.createCheckBox(name)
           cb.addToPage(page, look)
-          if (f.required) cb.enableRequired()
+          created = cb
         } else if (f.type === 'dropdown') {
           const dd = form.createDropdown(name)
           const opts = f.options.map((o) => o.trim()).filter(Boolean)
           dd.addOptions(opts.length ? opts : ['Option 1'])
           dd.addToPage(page, look)
           if (f.fontSize) dd.setFontSize(f.fontSize)
-          if (f.required) dd.enableRequired()
+          created = dd
         } else {
           const tf = form.createTextField(name)
           if (f.type === 'multiline') tf.enableMultiline()
-          if (f.type === 'date') {
-            // Acrobat-style date formatting (Reader shows a date picker; other viewers accept plain text)
-            tf.acroField.dict.set(PDFName.of('AA'), pdfDoc.context.obj({
-              F: { S: 'JavaScript', JS: PDFString.of('AFDate_FormatEx("mm/dd/yyyy");') },
-              K: { S: 'JavaScript', JS: PDFString.of('AFDate_KeystrokeEx("mm/dd/yyyy");') },
-            }))
-          }
+          // Date fields get Acrobat date formatting (Reader shows a date picker; other viewers accept plain text)
+          setActions(tf, hint, f.type === 'date')
           tf.addToPage(page, look)
-          if (f.fontSize) tf.setFontSize(f.fontSize)
-          if (f.required) tf.enableRequired()
+          // Multi-line "Auto" would let viewers blow the text up to fill the box; 10 pt reads like a normal form
+          if (f.fontSize || f.type === 'multiline') tf.setFontSize(f.fontSize || 10)
+          if (hint) tf.updateAppearances(font, hintAppearance(hint, f.fontSize, f.type === 'multiline'))
+          created = tf
         }
+        if (f.required) created.enableRequired()
+        // The hint is also the field's tooltip (/TU): shown on hover and read aloud by screen readers
+        if (hint) created.acroField.dict.set(PDFName.of('TU'), PDFHexString.fromText(hint))
       }
 
       const bytes = await pdfDoc.save()
@@ -559,11 +633,21 @@ export default function CreateFillablePdfTool({
             <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-3">
               <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{TYPE_LABEL[selected.type]}</span>
               <label className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
+                {HINT_IN_BOX.includes(selected.type) ? 'Hint in box' : 'Tooltip'}
+                <input
+                  value={selected.hint}
+                  onChange={(e) => setHint(selected, e.target.value)}
+                  placeholder={selected.type === 'checkbox' ? 'e.g. I agree to the terms' : 'e.g. Full name'}
+                  className={`${input} w-48`}
+                  aria-label={HINT_IN_BOX.includes(selected.type) ? 'Hint text shown inside the box until it is filled' : 'Tooltip for this checkbox'}
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                 Name
                 <input
                   value={selected.name}
-                  onChange={(e) => update(selected.id, { name: e.target.value })}
-                  className={`${input} w-40`}
+                  onChange={(e) => update(selected.id, { name: e.target.value, nameTouched: true })}
+                  className={`${input} w-36`}
                   aria-label="Field name"
                 />
               </label>
@@ -611,8 +695,8 @@ export default function CreateFillablePdfTool({
           <div className="border-t border-gray-300 dark:border-gray-800 bg-sage dark:bg-gray-900">
             <p className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-2.5 text-sm text-gray-700 dark:text-gray-300">
               {fields.length === 0
-                ? 'Scroll to the page you want, then pick a field type above. Drag it over the blank line or box, and pull the corners to size it.'
-                : 'Click a field to rename it, mark it required or delete it. Drag to move, drag the corners to resize, arrow keys to nudge.'}
+                ? 'Scroll to the page you want, then pick a field type above. Type what should go in the box (for example "Full name"), drag it over the blank line, and pull the corners to size it.'
+                : 'Double-click a box to change its hint text. Drag to move, drag the corners to resize, arrow keys to nudge.'}
             </p>
           </div>
         )}
@@ -627,7 +711,7 @@ export default function CreateFillablePdfTool({
             <div
               ref={(el) => { pageRefs.current[pageIdx] = el }}
               className="relative w-full rounded-lg shadow-md select-none bg-white"
-              style={{ aspectRatio: String(pg.aspect) }}
+              style={{ aspectRatio: String(pg.aspect), containerType: 'inline-size' }}
             >
               <img src={pg.src} alt={`Page ${pageIdx + 1}`} className="absolute inset-0 w-full h-full block rounded-lg" draggable={false} />
               {fields.filter((f) => f.page === pageIdx).map((f) => {
@@ -639,17 +723,46 @@ export default function CreateFillablePdfTool({
                     role="button"
                     tabIndex={0}
                     aria-label={`${TYPE_LABEL[f.type]} field "${f.name}" on page ${pageIdx + 1}. Drag to move, arrow keys to nudge, Delete to remove.`}
-                    onPointerDown={(e) => beginMove(e, f)}
-                    onKeyDown={(e) => onFieldKeyDown(e, f)}
+                    onPointerDown={(e) => { if (editingId !== f.id) beginMove(e, f) }}
+                    onDoubleClick={() => { if (f.type !== 'checkbox') setEditingId(f.id) }}
+                    onKeyDown={(e) => { if (editingId !== f.id) onFieldKeyDown(e, f) }}
                     onFocus={() => setSelectedId(f.id)}
-                    className={`absolute outline-none touch-none cursor-grab active:cursor-grabbing border flex items-center overflow-visible ${
+                    className={`absolute outline-none touch-none border flex overflow-visible ${
+                      f.type === 'multiline' ? 'items-start' : 'items-center'
+                    } ${editingId === f.id ? 'cursor-text' : 'cursor-grab active:cursor-grabbing'} ${
                       isSel ? 'border-forest ring-2 ring-forest/60' : 'border-blue-500/70 hover:border-forest'
                     } ${highlight ? 'bg-blue-100/70' : 'bg-blue-50/30'}`}
-                    style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%` }}
+                    style={{
+                      left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%`,
+                      // hint text scales with the page, like it will in the PDF (1cqw = 1% of page width)
+                      fontSize: `${(Math.min(f.fontSize || (f.type === 'multiline' ? 10 : Math.max(f.h * pg.hPt * 0.6, 6)), 12) / pg.wPt) * 100}cqw`,
+                    }}
                   >
-                    {f.type !== 'checkbox' && (
-                      <span className="pointer-events-none px-1 text-[10px] leading-none text-blue-900/80 truncate">
-                        {f.name}{f.required ? ' *' : ''}{f.type === 'dropdown' ? ' ▾' : ''}
+                    {editingId === f.id ? (
+                      <input
+                        autoFocus
+                        value={f.hint}
+                        placeholder="Type what goes here…"
+                        aria-label="Hint text shown inside the box"
+                        onChange={(e) => setHint(f, e.target.value)}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onBlur={() => setEditingId(null)}
+                        onKeyDown={(e) => {
+                          e.stopPropagation()
+                          if (e.key === 'Enter' || e.key === 'Escape') {
+                            e.preventDefault()
+                            setEditingId(null)
+                            fieldRefs.current[f.id]?.focus({ preventScroll: true })
+                          }
+                        }}
+                        className="w-full h-full min-w-0 bg-white/90 px-[0.4cqw] text-gray-700 italic outline-none placeholder:text-gray-400"
+                        style={{ fontSize: 'inherit' }}
+                      />
+                    ) : f.type !== 'checkbox' && (
+                      <span className={`pointer-events-none px-[0.4cqw] leading-tight truncate ${
+                        f.hint ? 'text-gray-500 italic' : 'text-blue-900/60 text-[10px]'
+                      }`}>
+                        {f.hint || f.name}{f.required ? ' *' : ''}{f.type === 'dropdown' ? ' ▾' : ''}
                       </span>
                     )}
                     {isSel && corners.map(({ c, cls, cursor }) => (
