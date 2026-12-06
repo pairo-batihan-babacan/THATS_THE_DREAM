@@ -7,23 +7,41 @@
  */
 
 export interface ToolSeo {
+  /** Keyword-led <title> (without the " | PDFworks.io" suffix). Falls back to "<name> — Free Online Tool". */
+  title?: string
   metaDescription: string
   keywords: string[]
   faqs: { question: string; answer: string }[]
   howToAction: string
+  /** Tool ids shown under "Related tools" instead of the first four in the category */
+  related?: string[]
+  /** In-depth blog guide linked from the tool page */
+  guide?: { href: string; title: string }
 }
 
 const data: Record<string, ToolSeo> = {
   // ── PDF Tools ──────────────────────────────────────────────────────────────
 
   'compress-pdf': {
+    title: 'Compress PDF – Reduce PDF File Size Online for Free',
     metaDescription:
-      'Reduce PDF file size by up to 80% — free online PDF compressor that runs in your browser. Choose Low, Medium, or High compression. No signup, no upload to servers.',
+      'Reduce, shrink or downsize a PDF file in seconds. Free PDF compressor with a no-quality-loss option. Runs in your browser: no signup, nothing uploaded.',
     keywords: [
-      'compress pdf', 'reduce pdf size', 'shrink pdf', 'pdf compressor online',
-      'make pdf smaller', 'pdf file size reducer', 'compress pdf free',
+      'compress pdf', 'reduce pdf size', 'reduce pdf file size', 'shrink pdf', 'shrink pdf file size',
+      'pdf compressor online', 'make pdf smaller', 'make pdf file size smaller', 'pdf file size reducer',
+      'compress pdf free', 'downsize pdf', 'downsize pdf file size', 'minimise pdf file size',
+      'minimize pdf file size', 'decrease pdf file size', 'how to reduce pdf file size',
+      'compress pdf without losing quality',
     ],
     faqs: [
+      {
+        question: 'How do I reduce the size of a PDF?',
+        answer: 'Open Compress PDF, drop in your file, pick a level and click Compress. Low gives the smallest file, Medium balances size and sharpness, and High keeps the pages exactly as they are. Download the smaller PDF when it is done. Nothing is uploaded: the work happens in your browser.',
+      },
+      {
+        question: 'Can I compress a PDF without losing quality?',
+        answer: 'Yes. Choose High. It rewrites the file and removes wasted space without touching images or text, so the pages look identical and text stays selectable. It saves less than Low or Medium, which shrink images to get a much smaller file.',
+      },
       {
         question: 'How much can I reduce my PDF file size?',
         answer: 'Results vary by content. PDFs with many images can shrink 60-80%. Text-heavy PDFs typically compress 10-30%. PDFworks never makes a file larger — if compression doesn\'t help, the original is returned.',
@@ -38,6 +56,8 @@ const data: Record<string, ToolSeo> = {
       },
     ],
     howToAction: 'Select your compression level (Low, Medium, or High) and click Compress',
+    related: ['strip-metadata', 'split-pdf', 'flatten-pdf', 'image-compress'],
+    guide: { href: '/blog/reduce-pdf-file-size', title: 'How to Reduce PDF File Size: 7 Proven Methods' },
   },
 
   'pdf-converter': {
@@ -85,6 +105,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'merge-pdf': {
+    guide: { href: '/blog/how-to-merge-pdf-files', title: 'How to Merge PDF Files: Step-by-Step Guide' },
     metaDescription:
       'Combine multiple PDF files into one — free online PDF merger with drag-and-drop reordering and page thumbnails. No account required, files never leave your device.',
     keywords: [
@@ -129,10 +150,11 @@ const data: Record<string, ToolSeo> = {
   },
 
   'rotate-pdf': {
+    title: 'Rotate PDF – Rotate PDF Pages Online and Save, Free',
     metaDescription:
       'Rotate PDF pages 90° or 180° — fix sideways or upside-down documents instantly. Rotate all pages or pick specific ones. Free, no account, runs in your browser.',
     keywords: [
-      'rotate pdf', 'rotate pdf pages', 'rotate pdf online free', 'fix sideways pdf',
+      'rotate pdf', 'pdf rotate', 'pdf rotator', 'rotate pdf and save', 'rotate pdf pages', 'rotate pdf online free', 'fix sideways pdf',
       'rotate all pages pdf', 'turn pdf page', 'pdf page rotation',
     ],
     faqs: [
@@ -146,6 +168,7 @@ const data: Record<string, ToolSeo> = {
       },
     ],
     howToAction: 'Click the rotate arrows on each page to set the desired orientation',
+    related: ['organize-pdf', 'delete-pages', 'split-pdf', 'merge-pdf'],
   },
 
   'delete-pages': {
@@ -327,6 +350,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'protect-pdf': {
+    guide: { href: '/blog/pdf-security-encryption-guide', title: 'PDF Security and Encryption: A Complete Guide' },
     metaDescription:
       'Password-protect your PDF with AES-256 encryption. Restrict unauthorized viewing, copying, and printing. Free online PDF protection tool, no account required.',
     keywords: [
@@ -351,6 +375,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'unlock-pdf': {
+    guide: { href: '/blog/pdf-security-encryption-guide', title: 'PDF Security and Encryption: A Complete Guide' },
     metaDescription:
       'Remove password protection from PDF files you own — instantly unlock PDFs so you can edit and share them freely. Free, no account, runs in your browser.',
     keywords: [
@@ -396,6 +421,43 @@ const data: Record<string, ToolSeo> = {
 
 
 
+  'create-fillable-pdf': {
+    title: 'Create Fillable PDF Form – Make a PDF Fillable Online, Free',
+    metaDescription:
+      'Make any PDF fillable for free. Add text fields, checkboxes, dates and dropdowns, then download an editable PDF form. No Acrobat, no signup, nothing uploaded.',
+    keywords: [
+      'create fillable pdf', 'make pdf fillable', 'how to make a pdf form fillable', 'fillable pdf form',
+      'create fillable pdf form free', 'pdf form creator', 'editable pdf form', 'make a fillable pdf',
+      'add text field to pdf', 'add checkbox to pdf', 'pdf fillable forms', 'create fillable forms',
+      'fillable pdf without acrobat',
+    ],
+    faqs: [
+      {
+        question: 'How do I make a PDF form fillable for free?',
+        answer: 'Upload the PDF to Create Fillable PDF, scroll to a page and pick a field type: text field, text area, date, checkbox or dropdown. Drag each field over the blank line or box it belongs to and resize it from the corners. Click Create fillable PDF and download the file. It works in Adobe Reader, Chrome, Edge, Firefox, macOS Preview and most phone PDF apps.',
+      },
+      {
+        question: 'Do I need Adobe Acrobat to create a fillable PDF?',
+        answer: 'No. PDFworks writes standard AcroForm fields, the same kind Acrobat creates, so the form opens and fills in any modern PDF reader. You do not need an Acrobat subscription or an account.',
+      },
+      {
+        question: 'Can I make a scanned paper form fillable?',
+        answer: 'Yes. A scan is just a picture of the page, so draw a field over each blank line or box. The scan stays the background and people type on top of it.',
+      },
+      {
+        question: 'Will the existing fields in my PDF be kept?',
+        answer: 'Yes. Fields already in the file stay as they are, and new fields get names that do not clash with them.',
+      },
+      {
+        question: 'Is my PDF uploaded?',
+        answer: 'No. The form is built inside your browser with JavaScript. The file never leaves your device.',
+      },
+    ],
+    howToAction: 'Add text fields, checkboxes, dates and dropdowns, place them on the page, then click Create fillable PDF',
+    related: ['pdf-form-filler', 'sign-pdf', 'flatten-pdf', 'protect-pdf'],
+    guide: { href: '/blog/create-fillable-pdf-forms', title: 'How to Create Fillable PDF Forms (Free, No Acrobat)' },
+  },
+
   'pdf-form-filler': {
     metaDescription:
       'Fill out interactive PDF forms online without Adobe Acrobat. Enter text, check boxes, select dropdowns, and sign — download the completed form. Free, no account.',
@@ -412,8 +474,14 @@ const data: Record<string, ToolSeo> = {
         question: 'Does the form data stay on my device?',
         answer: 'Yes. Form filling runs in your browser — no data is sent to any server.',
       },
+      {
+        question: 'My PDF has no fields to click. How do I make it fillable?',
+        answer: 'Use Create Fillable PDF first. Place text fields, checkboxes and dropdowns over the blank lines, download the new file, then fill it in here or in any PDF reader.',
+      },
     ],
     howToAction: 'Click on form fields to fill them in, then click Download',
+    related: ['create-fillable-pdf', 'sign-pdf', 'flatten-pdf', 'merge-pdf'],
+    guide: { href: '/blog/create-fillable-pdf-forms', title: 'How to Create Fillable PDF Forms' },
   },
 
   'strip-metadata': {
@@ -451,6 +519,7 @@ const data: Record<string, ToolSeo> = {
   // ── Convert Tools ──────────────────────────────────────────────────────────
 
   'pdf-to-word': {
+    title: 'PDF to Word – Convert PDF to Editable DOCX Online, Free',
     metaDescription:
       'Convert PDF to editable Word document (.docx) while preserving formatting, tables, and images. Free online PDF to Word converter — no email, no account required.',
     keywords: [
@@ -468,9 +537,11 @@ const data: Record<string, ToolSeo> = {
       },
     ],
     howToAction: 'Upload your PDF and click Convert to Word',
+    guide: { href: '/blog/pdf-to-word-guide', title: 'PDF to Word Conversion: The Complete Guide' },
   },
 
   'word-to-pdf': {
+    guide: { href: '/blog/pdf-vs-docx', title: 'PDF vs DOCX: Key Differences Explained' },
     metaDescription:
       'Convert Word documents (.doc/.docx) to PDF online — maintains fonts, formatting, images, and tables exactly. Free Word to PDF converter, no account, instant download.',
     keywords: [
@@ -575,6 +646,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'pdf-to-jpg': {
+    guide: { href: '/blog/extract-images-from-pdf', title: 'How to Extract Images from PDF Files' },
     metaDescription:
       'Convert PDF pages to high-quality JPG images — each page becomes a separate image file. Free PDF to JPG converter, choose DPI quality, no account required.',
     keywords: [
@@ -713,6 +785,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'strip-exif': {
+    guide: { href: '/blog/how-to-remove-exif-data-from-photos', title: 'How to Remove EXIF Data from Photos' },
     metaDescription:
       'See the GPS location, camera model, and timestamps hidden in your photos — then remove them in one click. Free EXIF cleaner, supports JPG, PNG, WebP, HEIC. No account.',
     keywords: [
@@ -740,6 +813,7 @@ const data: Record<string, ToolSeo> = {
   },
 
   'image-convert': {
+    guide: { href: '/blog/jpeg-vs-png-vs-webp', title: 'JPEG vs PNG vs WebP: Which Image Format Should You Use?' },
     metaDescription:
       'Convert images between PNG, JPG, WebP, BMP, GIF, and more. Batch conversion supported. Free online image converter — no account, instant, runs in your browser.',
     keywords: [
@@ -782,6 +856,7 @@ const data: Record<string, ToolSeo> = {
   // ── Document Tools ─────────────────────────────────────────────────────────
 
   'ocr-image-to-text': {
+    guide: { href: '/blog/how-to-extract-text-from-image-ocr', title: 'How to Extract Text from an Image (Free OCR Guide)' },
     metaDescription:
       'Extract text from photos, screenshots, and scanned images using OCR. Supports 40+ languages. Free image-to-text converter — no account, instant, runs in browser.',
     keywords: [

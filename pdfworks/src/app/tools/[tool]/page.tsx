@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!tool) return {}
 
   const seo = getToolSeo(tool.id)
-  const title = `${tool.name} — Free Online Tool`
+  const title = seo?.title ?? `${tool.name} — Free Online Tool`
   const description = seo?.metaDescription
     ?? `${tool.description} — Free, no account required, no watermarks. Runs privately in your browser.`
   const keywords = seo?.keywords
@@ -52,11 +52,14 @@ export default async function ToolPage({ params }: Props) {
   if (!tool) notFound()
 
   const category = getCategoryById(tool.category)
-  const related = getToolsByCategory(tool.category)
-    .filter((t) => t.id !== tool.id && !t.comingSoon)
+  const seo = getToolSeo(tool.id)
+  const picked = (seo?.related ?? [])
+    .map((id) => getToolById(id))
+    .filter((t): t is NonNullable<typeof t> => !!t && !t.comingSoon && t.id !== tool.id)
+  const related = (picked.length ? picked : getToolsByCategory(tool.category)
+    .filter((t) => t.id !== tool.id && !t.comingSoon))
     .slice(0, 4)
 
-  const seo = getToolSeo(tool.id)
   const toolUrl = `https://pdfworks.io${tool.route}`
 
   // SoftwareApplication schema

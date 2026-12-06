@@ -41,6 +41,7 @@ const navData: NavCategory[] = [
       { label: 'PDF to Excel',       slug: 'pdf-to-excel'      },
       { label: 'Word to PDF',        slug: 'word-to-pdf'       },
       { label: 'PDF to Word',        slug: 'pdf-to-word'       },
+      { label: 'Create Fillable PDF', slug: 'create-fillable-pdf' },
       { label: 'PDF Form Filler',    slug: 'pdf-form-filler'   },
       { label: 'Redact PDF',         slug: 'redact-pdf'        },
       { label: 'Watermark PDF',      slug: 'watermark-pdf'     },

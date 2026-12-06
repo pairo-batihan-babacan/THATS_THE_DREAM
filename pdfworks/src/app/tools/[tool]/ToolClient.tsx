@@ -20,6 +20,7 @@ type ProgressFn = (pct: number, msg: string) => void
 import { getToolSeo } from '@/lib/seo-data'
 
 import SignPdfTool from './SignPdfTool'
+import CreateFillablePdfTool from './CreateFillablePdfTool'
 import { OutputNameField, resolveOutputName } from './outputName'
 import { validateInputs, friendlyError } from '@/lib/processors/validate'
 import { removeDanglingAnnots } from '@/lib/processors/flatten'
@@ -1962,6 +1963,7 @@ function ToolFaqSection({ toolId, color }: { toolId: string; color: string }) {
   const seo = getToolSeo(toolId)
   if (!seo?.faqs?.length) return null
   const rgb = hexToRgb(color)
+  const guide = seo.guide
 
   return (
     <div className="mb-12">
@@ -1980,6 +1982,12 @@ function ToolFaqSection({ toolId, color }: { toolId: string; color: string }) {
           </div>
         ))}
       </div>
+      {guide && (
+        <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
+          Want the full picture? Read our guide:{' '}
+          <Link href={guide.href} className="font-semibold text-leaf dark:text-green-300 hover:underline">{guide.title}</Link>
+        </p>
+      )}
     </div>
   )
 }
@@ -5258,6 +5266,28 @@ function StripExifInterface({
   )
 }
 
+function CreateFillablePdfInterface({ tool, category, relatedTools }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
+  return (
+    <CreateFillablePdfTool
+      header={<Breadcrumb tool={tool} category={category} />}
+      footer={
+        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 pb-16">
+          <HowToSection
+            color={tool.color}
+            steps={[
+              { title: 'Upload your PDF', description: 'Drop in any PDF: a Word export, a scanned paper form or a blank template. It stays on your device.' },
+              { title: 'Add form fields', description: 'Place text fields, text areas, date boxes, checkboxes and dropdowns over the blank lines and boxes. Drag and resize them to fit.' },
+              { title: 'Download the fillable PDF', description: 'Click "Create fillable PDF". Anyone can now type into the form in Adobe Reader, Chrome, Edge, Preview or on a phone.' },
+            ]}
+          />
+          <ToolFaqSection toolId={tool.id} color={tool.color} />
+          {relatedTools.length > 0 && <RelatedTools tools={relatedTools} />}
+        </div>
+      }
+    />
+  )
+}
+
 function SignPdfInterface({ tool, category }: { tool: Tool; category: ToolCategory | undefined; relatedTools: Tool[] }) {
   return <SignPdfTool header={<Breadcrumb tool={tool} category={category} />} />
 }
@@ -6094,6 +6124,7 @@ function ToolClientInner({
   if (tool.id === 'strip-metadata') return <StripMetadataInterface tool={tool} category={category} relatedTools={relatedTools} />
   // Newly implemented tools
   if (tool.id === 'sign-pdf')        return <SignPdfInterface        tool={tool} category={category} relatedTools={relatedTools} />
+  if (tool.id === 'create-fillable-pdf') return <CreateFillablePdfInterface tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'pdf-form-filler') return <PdfFormFillerInterface  tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'redact-pdf')      return <RedactPdfInterface      tool={tool} category={category} relatedTools={relatedTools} />
   if (tool.id === 'pdf-converter')   return <PdfConverterHub         tool={tool} category={category} relatedTools={relatedTools} />

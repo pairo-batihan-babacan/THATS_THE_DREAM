@@ -70,7 +70,8 @@ const jsonLd = {
       '@type': 'WebSite',
       '@id': 'https://pdfworks.io/#website',
       url: 'https://pdfworks.io',
-      name: 'PDFworks.io',
+      name: 'PDFworks',
+      alternateName: ['PDFworks.io', 'PDF Works', 'pdfworks.io'],
       description: 'Free PDF & file tools. No signup. Files stay on your device.',
       potentialAction: {
         '@type': 'SearchAction',

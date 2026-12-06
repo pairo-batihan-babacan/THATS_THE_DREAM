@@ -1,5 +1,15 @@
 <p>A PDF that's too large is a practical problem: email attachments get blocked, cloud storage fills up, slow uploads frustrate clients, and mobile users burn through their data plans. There is no single magic solution to making PDFs smaller — but there are seven concrete techniques that work, and choosing the right combination depends on what's in your document. This guide walks through all seven methods with practical advice on when and how to apply each.</p>
 
+<h2>Quick Answer: How to Reduce a PDF's File Size</h2>
+<p>The fastest way to shrink, downsize or minimise a PDF is a compressor that runs in your browser:</p>
+<ol class="steps-list">
+  <li>Open the free <a href="/tools/compress-pdf">Compress PDF</a> tool. No account is needed.</li>
+  <li>Drop in your PDF. It is processed on your own device and never uploaded.</li>
+  <li>Pick a level: <strong>High</strong> to keep full quality, <strong>Medium</strong> for a balance, or <strong>Low</strong> for the smallest file.</li>
+  <li>Click <strong>Compress</strong> and download the smaller PDF.</li>
+</ol>
+<p>If that is not small enough, the methods below explain where the size comes from and what else you can do.</p>
+
 <h2>Method 1: Reduce Image Resolution (Downsampling)</h2>
 <p>Images are by far the largest contributor to PDF file size. A typical PDF created from a Word document with several photos can reach 15–30 MB — but those same images at screen resolution would be less than 2 MB.</p>
 <p>Downsampling reduces the pixels-per-inch (DPI) of embedded images. For screen viewing, 72–96 DPI is invisible in quality. For printing on a standard laser printer, 150 DPI is fine. Only professional large-format print requires 300+ DPI. If your PDF will mostly be read on screen or printed on a desktop printer, downsampling to 120 DPI typically reduces file size by 60–80% with no perceptible quality loss.</p>
@@ -11,7 +21,7 @@
 
 <h2>Method 3: Remove Metadata</h2>
 <p>PDFs often contain significant metadata that serves no purpose in the final document: the author's name, the software used to create it, the operating system, revision history, embedded document thumbnails, and custom properties. For a heavily edited document, this metadata can add several hundred kilobytes to several megabytes.</p>
-<p>Stripping metadata is also a privacy best practice — it removes information you might not want to share with the recipient. PDFWorks's <a href="/tools/strip-pdf-metadata">Strip PDF Metadata</a> tool handles this in one click.</p>
+<p>Stripping metadata is also a privacy best practice — it removes information you might not want to share with the recipient. PDFWorks's <a href="/tools/strip-metadata">Strip PDF Metadata</a> tool handles this in one click.</p>
 <p><strong>Best for:</strong> Any PDF, but especially documents edited multiple times or created in Microsoft Office. <strong>Potential saving:</strong> 1–15%.</p>
 
 <h2>Method 4: Subset Embedded Fonts</h2>
@@ -32,14 +42,18 @@
 <p>For archival purposes, converting to PDF/A (PDF for Archiving) can sometimes reduce file size by embedding only what's needed for long-term preservation. Alternatively, converting a colour PDF to grayscale (if colour is not essential) can dramatically reduce file size for image-heavy documents, since grayscale images require only one colour channel instead of three.</p>
 <p><strong>Best for:</strong> Archival documents, black-and-white scans, or documents where colour is not required. <strong>Potential saving:</strong> 20–60% for colour-heavy documents converted to grayscale.</p>
 
+<h2>Can You Compress a PDF Without Losing Quality?</h2>
+<p>Yes, up to a point. Methods 3, 4 and 6 (removing metadata, subsetting fonts and cleaning up the file structure) are lossless: the pages look exactly the same afterwards. The <strong>High</strong> level in <a href="/tools/compress-pdf">Compress PDF</a> does this kind of lossless clean-up and keeps text selectable. The big savings, though, come from shrinking images (methods 1 and 2), which always trades away some detail. For screen reading and office printing, a Medium setting is usually indistinguishable from the original.</p>
+
 <h2>Which Method Should You Use?</h2>
 <ul>
-  <li><strong>Quick all-in-one solution:</strong> Use PDFWorks's <a href="/tools/compress-pdf">Compress PDF</a> tool — it applies image downsampling, re-encoding, and metadata removal automatically.</li>
-  <li><strong>Privacy-sensitive document:</strong> Also use the <a href="/tools/strip-pdf-metadata">Strip Metadata</a> tool to remove hidden information.</li>
+  <li><strong>Quick all-in-one solution:</strong> Use PDFWorks's <a href="/tools/compress-pdf">Compress PDF</a> tool. Low and Medium redraw the pages as compressed images for big savings; High removes metadata and wasted space without changing how anything looks.</li>
+  <li><strong>Privacy-sensitive document:</strong> Also use the <a href="/tools/strip-metadata">Strip Metadata</a> tool to remove hidden information.</li>
   <li><strong>Text-only PDF that's still too large:</strong> Try Method 4 (font subsetting) and Method 6 (structure optimisation) using a desktop PDF tool like Adobe Acrobat or LibreOffice.</li>
-  <li><strong>Maximum compression, quality not critical:</strong> Use low-quality compression setting in PDFWorks for 70–90% file size reduction.</li>
+  <li><strong>Maximum compression, quality not critical:</strong> Use the Low setting in PDFWorks. Image-heavy files often shrink by 70–90%.</li>
+  <li><strong>Only some pages matter:</strong> Remove the rest with <a href="/tools/delete-pages">Delete PDF Pages</a> or <a href="/tools/split-pdf">Split PDF</a> before compressing.</li>
 </ul>
 
 <h2>Compress Your PDF Now</h2>
-<p><a href="/pdf" style="display:inline-block;padding:.6rem 1.5rem;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none">Compress PDF Free →</a></p>
-<p style="margin-top:2rem"><strong>Related tools:</strong> <a href="/tools/compress-pdf">Compress PDF</a> · <a href="/tools/strip-pdf-metadata">Strip Metadata</a> · <a href="/tools/merge-pdf">Merge PDFs</a></p>
+<p><a href="/tools/compress-pdf" style="display:inline-block;padding:.6rem 1.5rem;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none">Compress PDF Free →</a></p>
+<p style="margin-top:2rem"><strong>Related tools:</strong> <a href="/tools/compress-pdf">Compress PDF</a> · <a href="/tools/strip-metadata">Strip Metadata</a> · <a href="/tools/merge-pdf">Merge PDFs</a></p>

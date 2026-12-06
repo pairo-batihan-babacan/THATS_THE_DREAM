@@ -1,13 +1,16 @@
 import type { Metadata } from 'next'
+import { totalToolCount } from '@/lib/tool-categories'
 
 export const metadata: Metadata = {
-  title: 'All Tools — PDFworks.io',
+  // absolute + template: this page keeps its own title, while tool pages below
+  // still get the " | PDFworks.io" suffix (a plain string here would drop it).
+  title: { absolute: 'All Tools — PDFworks.io', template: '%s | PDFworks.io' },
   description:
-    'Browse all 37 free tools on PDFworks: compress, merge, split, convert, OCR, resize, and more — for PDFs, images, and documents. No account required.',
+    `Browse all ${totalToolCount} free tools on PDFworks: compress, merge, split, convert, OCR, resize, and more — for PDFs, images, and documents. No account required.`,
   openGraph: {
     title: 'All Tools — PDFworks.io',
     description:
-      '37 free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.',
+      `${totalToolCount} free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.`,
     type: 'website',
     url: 'https://pdfworks.io/tools',
     siteName: 'PDFworks.io',
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'All Tools — PDFworks.io',
     description:
-      '37 free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.',
+      `${totalToolCount} free file tools. No sign-up. No watermarks. No limits. PDFs, images, and documents — all in one place.`,
     site: '@pdfworksio',
     images: ['/og-image.png'],
   },

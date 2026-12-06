@@ -12,6 +12,8 @@ export type BlogPostMeta = {
   title: string
   description: string
   date: string
+  /** Last substantial revision (ISO date), shown on the post and sent as dateModified */
+  updated?: string
   readingTime: string
 }
 
@@ -22,6 +24,7 @@ export const blogPosts: BlogPostMeta[] = [
     description:
       'Learn the best methods to shrink PDF file size — from image downsampling to metadata removal — while keeping your content sharp.',
     date: '2024-04-10',
+    updated: '2026-12-06',
     readingTime: '6 min read',
   },
   {
@@ -43,6 +46,7 @@ export const blogPosts: BlogPostMeta[] = [
   {
     slug: 'extract-images-from-pdf',
     title: 'How to Extract Images from PDF Files',
+    updated: '2026-12-06',
     description:
       'Step-by-step guide to pulling images out of PDF documents while preserving quality. Includes tips on format and resolution.',
     date: '2024-04-02',
@@ -58,10 +62,11 @@ export const blogPosts: BlogPostMeta[] = [
   },
   {
     slug: 'reduce-pdf-file-size',
-    title: 'How to Reduce PDF File Size: 7 Proven Methods',
+    title: 'How to Reduce PDF File Size (Free): 7 Proven Methods',
     description:
-      'Seven practical techniques to make your PDFs smaller without sacrificing readability — from compression to metadata removal.',
+      'How to reduce, shrink or downsize a PDF file, with or without losing quality: a quick free method, then seven proven techniques to make any PDF smaller.',
     date: '2024-03-27',
+    updated: '2026-12-06',
     readingTime: '6 min read',
   },
   {
@@ -82,18 +87,20 @@ export const blogPosts: BlogPostMeta[] = [
   },
   {
     slug: 'pdf-accessibility-guide',
-    title: 'PDF Accessibility Guide: Making Documents Inclusive',
+    title: 'PDF Accessibility Guide: PDF vs Accessible PDF Explained',
     description:
-      'How to create accessible PDF documents that work with screen readers, meet WCAG 2.1 standards, and comply with ADA requirements.',
+      'The difference between a PDF and an accessible PDF, and how to create documents that work with screen readers and meet WCAG 2.1, PDF/UA and ADA requirements.',
     date: '2024-03-16',
+    updated: '2026-12-06',
     readingTime: '7 min read',
   },
   {
     slug: 'create-fillable-pdf-forms',
-    title: 'How to Create Fillable PDF Forms',
+    title: 'How to Create Fillable PDF Forms (Free, No Acrobat)',
     description:
-      'Learn how to create interactive PDF forms with text fields, checkboxes, dropdowns, and signature fields from scratch.',
+      'How to make a PDF form fillable for free: add text fields, checkboxes and dropdowns in your browser. Plus how Acrobat, PandaDoc, Word and LibreOffice compare.',
     date: '2024-03-12',
+    updated: '2026-12-06',
     readingTime: '8 min read',
   },
   {

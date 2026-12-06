@@ -182,6 +182,16 @@ export const tools: Tool[] = [
     route: '/tools/pdf-form-filler',
   },
   {
+    id: 'create-fillable-pdf',
+    name: 'Create Fillable PDF',
+    description: 'Make a PDF fillable: add text fields, checkboxes and dropdowns',
+    category: 'pdf',
+    icon: 'FileEdit',
+    color: '#256243',
+    comingSoon: false,
+    route: '/tools/create-fillable-pdf',
+  },
+  {
     id: 'strip-metadata',
     name: 'Strip PDF Metadata',
     description: 'Reveal and remove hidden author, GPS, software, and revision data from PDFs',

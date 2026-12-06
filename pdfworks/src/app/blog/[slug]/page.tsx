@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description: post.description,
       type: 'article',
       publishedTime: post.date,
+      ...(post.updated ? { modifiedTime: post.updated } : {}),
       url,
       siteName: 'PDFworks.io',
     },
@@ -52,6 +53,7 @@ export default async function BlogPostPage({ params }: Params) {
     '@type': 'BlogPosting',
     headline: post.title,
     datePublished: post.date,
+    dateModified: post.updated ?? post.date,
     description: post.description,
     author: { '@type': 'Organization', name: 'PDFworks' },
     publisher: {
@@ -90,7 +92,11 @@ export default async function BlogPostPage({ params }: Params) {
             {post.title}
           </h1>
           <div className="mt-6 flex items-center gap-2 text-base text-gray-600 dark:text-gray-400">
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            {post.updated ? (
+              <span>Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></span>
+            ) : (
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+            )}
             <span aria-hidden="true">·</span>
             <span>{post.readingTime}</span>
           </div>

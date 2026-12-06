@@ -28,24 +28,26 @@
 <h2>Choosing the Right Compression Level</h2>
 <p>PDFWorks offers three compression quality levels:</p>
 <ul>
-  <li><strong>Low quality (maximum compression)</strong> — Reduces images to 72 DPI and JPEG quality 40. Best for files that will only ever be viewed on screen and where visual fidelity is not critical. Typical size reduction: 70–90%.</li>
-  <li><strong>Medium quality (recommended)</strong> — Reduces images to 120 DPI and JPEG quality 72. The right balance for most use cases: clear on screen, acceptable for desktop printing, and still significantly smaller. Typical size reduction: 50–75%.</li>
-  <li><strong>High quality (light compression)</strong> — Reduces images to 200 DPI and JPEG quality 85. Suitable for professional documents that need to look sharp when printed. Typical size reduction: 20–40%.</li>
+  <li><strong>Low (smallest file)</strong> — Each page is redrawn as a compressed JPEG picture, at most 900 pixels wide. This gives the biggest saving and suits files that will only be read on screen. Text on the pages can no longer be selected or searched.</li>
+  <li><strong>Medium (balanced)</strong> — Pages are redrawn as sharper JPEG pictures, up to 1200 pixels wide. A good middle ground for scans and photo-heavy PDFs you need to email. Text can no longer be selected or searched.</li>
+  <li><strong>High (no quality loss)</strong> — Nothing on the page changes. The file is rewritten more efficiently and hidden metadata is removed. Text stays selectable and images keep their full resolution. It saves less, but it is the way to compress a PDF without losing quality.</li>
 </ul>
+<p>PDFworks never hands you a bigger file: if a level does not make the PDF smaller, you get the original back.</p>
 
 <h2>How to Compress a PDF on PDFWorks</h2>
 <ol class="steps-list">
-  <li>Go to <a href="/pdf">PDF Tools</a> and select <strong>Compress PDF</strong> from the sidebar.</li>
+  <li>Open the free <a href="/tools/compress-pdf">Compress PDF</a> tool.</li>
   <li>Upload your PDF file by dragging it onto the upload area or clicking to browse.</li>
-  <li>Choose your compression quality (Medium is recommended for most files).</li>
-  <li>Click <strong>Convert</strong> and wait a few seconds for processing.</li>
+  <li>Choose a level: High to keep quality, Medium for a balance, Low for the smallest file.</li>
+  <li>Click <strong>Compress</strong> and wait a few seconds. Your file is processed in your browser, never uploaded.</li>
   <li>Download your compressed PDF. The result panel shows you the final file size.</li>
 </ol>
 
 <h2>Tips for Best Results</h2>
 <ul>
   <li><strong>Always keep your original.</strong> Compression is lossy for image-heavy PDFs. Save the compressed version as a new file; never overwrite your master copy.</li>
-  <li><strong>Try medium first.</strong> Most documents look identical at medium quality but are 60–75% smaller. Only go to low quality if you need extreme size reduction and don't mind slightly softer images.</li>
+  <li><strong>Need selectable text? Use High.</strong> Low and Medium turn pages into pictures. If the reader needs to copy or search text, choose High, or run <a href="/tools/pdf-ocr">PDF OCR</a> afterwards.</li>
+  <li><strong>Scans and photos: try Medium first.</strong> Scanned documents are already pictures, so Medium usually shrinks them a lot with little visible change. Only go to Low if you need the smallest possible file.</li>
   <li><strong>Text-only PDFs won't shrink much.</strong> If your PDF is mostly text with no images, compression tools will have little to work with. A 500 KB text PDF might only shrink to 430 KB. That's still a win, but manage your expectations.</li>
   <li><strong>Check the result before sending.</strong> Always open the compressed PDF and scroll through it before sharing. Zoom in on fine print and images to confirm quality is acceptable.</li>
   <li><strong>For scanned PDFs</strong>, compression removes the "safety net" of high resolution. If you might need to print the document at a large size later, keep the high-resolution original.</li>
@@ -62,6 +64,6 @@
 
 <h2>Compress Your PDF Now</h2>
 <p>Ready to shrink your PDF? Use our free online compressor — no sign-up required, your file never leaves your device.</p>
-<p><a href="/pdf" class="btn btn-primary" style="display:inline-block;padding:.6rem 1.5rem;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none">Compress PDF Free →</a></p>
+<p><a href="/tools/pdf" class="btn btn-primary" style="display:inline-block;padding:.6rem 1.5rem;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none">Compress PDF Free →</a></p>
 
-<p style="margin-top:2rem"><strong>Related tools:</strong> <a href="/tools/strip-pdf-metadata">Strip PDF Metadata</a> · <a href="/tools/pdf-to-images">PDF to Images</a> · <a href="/tools/merge-pdf">Merge PDFs</a></p>
+<p style="margin-top:2rem"><strong>Related tools:</strong> <a href="/tools/strip-metadata">Strip PDF Metadata</a> · <a href="/tools/pdf-to-jpg">PDF to JPG</a> · <a href="/tools/merge-pdf">Merge PDFs</a></p>

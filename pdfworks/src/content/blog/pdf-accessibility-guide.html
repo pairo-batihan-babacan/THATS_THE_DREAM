@@ -1,5 +1,20 @@
 <p>Accessible PDFs can be read by everyone — including people who use screen readers, have low vision, are colour blind, or navigate using a keyboard rather than a mouse. Creating accessible PDFs isn't just about legal compliance (though it is required for public sector organisations in many countries) — it's about ensuring your documents can actually communicate their content to all readers. This guide explains what makes a PDF accessible and how to achieve it.</p>
 
+<h2>What Is the Difference Between a PDF and an Accessible PDF?</h2>
+<p>Every PDF looks the same on screen, but underneath they are very different. A regular PDF only records where text and images are drawn on each page. An <strong>accessible PDF</strong> also carries a hidden structure that tells assistive technology what everything is and in which order to read it.</p>
+<table>
+  <thead><tr><th></th><th>Regular PDF</th><th>Accessible PDF</th></tr></thead>
+  <tbody>
+    <tr><td>Structure</td><td>No tags, or tags generated badly</td><td>Tagged: headings, paragraphs, lists and tables are marked up</td></tr>
+    <tr><td>Reading order</td><td>Whatever order the content was drawn in</td><td>A defined logical order for screen readers</td></tr>
+    <tr><td>Images</td><td>No description</td><td>Alternative text describing each meaningful image</td></tr>
+    <tr><td>Text</td><td>May be a scanned picture with no real text</td><td>Real, selectable text in a set document language</td></tr>
+    <tr><td>Forms and links</td><td>Unlabelled fields, "click here" links</td><td>Labelled fields with a logical tab order, descriptive links</td></tr>
+    <tr><td>Standards</td><td>None</td><td>Meets PDF/UA (ISO 14289) and WCAG 2.1 AA</td></tr>
+  </tbody>
+</table>
+<p>In short: a regular PDF is made to be <em>looked at</em>, while an accessible PDF is made to be <em>read by anyone</em>, including people using screen readers, magnifiers or a keyboard only. A scanned PDF is the least accessible of all because it contains no text; running it through <a href="/tools/pdf-ocr">PDF OCR</a> is the first step to recovering the words.</p>
+
 <h2>Why PDF Accessibility Matters</h2>
 <p>According to the World Health Organization, over 2.2 billion people worldwide have a vision impairment. Millions more have motor disabilities that prevent them from using a mouse, or cognitive differences that make dense or poorly structured documents harder to process. An inaccessible PDF excludes these users entirely.</p>
 <p>From a legal standpoint:</p>
